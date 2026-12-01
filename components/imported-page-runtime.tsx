@@ -433,6 +433,15 @@ export function ImportedPageRuntime({ children }: ImportedPageRuntimeProps) {
       const target = ev.target as HTMLElement | null;
       if (!target) return;
 
+      // An in-page link to a closed <details> (for example "See our heavy metal
+      // test results" -> #tested) opens it, so the reader lands on the content.
+      const hashLink = target.closest<HTMLAnchorElement>('a[href^="#"]');
+      if (hashLink) {
+        const id = hashLink.getAttribute("href")?.slice(1);
+        const dest = id ? document.getElementById(id) : null;
+        if (dest instanceof HTMLDetailsElement) dest.open = true;
+      }
+
       // Merch PDP interactivity. The source HTMLs ship inline <script> blocks
       // that the loader strips for safety; these handlers restore the four
       // behaviors via event delegation. Each branch is gated on `closest()`
@@ -688,6 +697,18 @@ export function ImportedPageRuntime({ children }: ImportedPageRuntimeProps) {
   }, [pathname]);
 
   // UGC reel marquee: make it manually scrollable while keeping auto-advance.
+  // Arriving on a link like /products/protein-powder#tested: open the
+  // accordion the hash points at and bring it into view.
+  useEffect(() => {
+    const id = window.location.hash.slice(1);
+    if (!id) return;
+    const dest = document.getElementById(id);
+    if (dest instanceof HTMLDetailsElement) {
+      dest.open = true;
+      dest.scrollIntoView({ block: "start" });
+    }
+  }, [pathname]);
+
   useEffect(() => initReelsMarquee(), []);
 
   // Reviews carousel: sync the orange dot indicators to the scroll position

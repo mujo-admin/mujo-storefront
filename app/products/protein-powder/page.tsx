@@ -29,7 +29,7 @@ const PROTEIN_SPLICES: Splice[] = [
 ];
 
 const DESCRIPTION =
-  "The first protein powder made with Lemna leaf, also known as duckweed. 22g of complete plant protein, 0g sugar, real Madagascar vanilla.";
+  "The first protein powder made with Lemna leaf, also known as duckweed, as its main protein. 22g of complete plant protein, 0g sugar, real Madagascar vanilla.";
 
 export const metadata: Metadata = {
   title: "Lemna Leaf (Duckweed) Protein Powder, Vanilla Bean",
@@ -37,7 +37,7 @@ export const metadata: Metadata = {
   alternates: { canonical: "/products/protein-powder" },
   openGraph: {
     type: "website",
-    title: "Mujo Protein Powder — Lemna Leaf (Duckweed) Protein",
+    title: "Mujo Protein Powder, Made With Lemna Leaf (Duckweed)",
     description: DESCRIPTION,
   },
 };

@@ -28,7 +28,7 @@ const PUBLISHED: Record<string, Post> = {
     file: "mujo_journal_what-is-lemna-protein.html",
     title: "Lemna Protein, Also Known as Duckweed, Explained",
     description:
-      "The most abundant protein on Earth is in every green leaf, and almost none of it reaches your plate. Here's why, and how a tiny plant called Lemna changes that.",
+      "The most abundant protein on Earth is in every green leaf, and almost none of it reaches your plate. Here's why, and how a tiny plant called Lemna, also known as duckweed, changes that.",
     headline: "The most common protein on Earth is one you've never bought",
   },
   "what-is-a-complete-protein": {

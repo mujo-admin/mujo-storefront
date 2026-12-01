@@ -165,6 +165,11 @@ h3 { font-size: clamp(20px, 3vw, 24px); letter-spacing: -0.015em; line-height: 1
 .btn-secondary:hover { background: var(--sage-mid); border-color: var(--sage-mid); transform: translateY(-1px); }
 .btn-ghost { background: transparent; color: var(--ink); border-color: var(--ink); }
 .btn-ghost:hover { background: var(--sage); color: var(--cream); border-color: var(--sage); }
+/* Hero product buttons in the pouch colours (Kinga, 2026-12-01): orange for the Ritual, blue for the Protein Powder. Hero only. */
+.btn-ritual { background: #DA4E1D; color: var(--cream); border-color: transparent; }
+.btn-ritual:hover { background: #C24317; transform: translateY(-1px); box-shadow: 0 8px 24px rgba(218, 78, 29, 0.28); }
+.btn-powder { background: #2D3383; color: var(--cream); border-color: transparent; }
+.btn-powder:hover { background: #242A6E; transform: translateY(-1px); box-shadow: 0 8px 24px rgba(45, 51, 131, 0.28); }
 
 /* CTA pill (used inside ghost button) */
 .cta-pill {
@@ -1930,10 +1935,10 @@ footer {
     <div class="hero-text">
       <div class="eyebrow reveal">Mushroom coffee alternative · Plant protein</div>
       <h1 class="reveal d1">Morning rituals that <span class="serif-acc">actually fill your cup.</span></h1>
-      <p class="hero-sub reveal d2">A warm mushroom cacao with under 5mg of caffeine, and a creamy plant protein powder made with Lemna leaf. Real ingredients, made to taste good.</p>
+      <p class="hero-sub reveal d2">A warm mushroom cacao with under 5mg of caffeine, and a creamy plant protein powder made with Lemna leaf, also known as duckweed. Real ingredients, made to taste good.</p>
       <div class="ctas reveal d4">
-        <a href="/products/mujo-ritual" class="btn btn-primary">Shop the Ritual <span class="arrow">→</span></a>
-        <a href="/products/protein-powder" class="btn btn-ghost">Shop the Protein Powder</a>
+        <a href="/products/mujo-ritual" class="btn btn-ritual">Shop the Ritual <span class="arrow">→</span></a>
+        <a href="/products/protein-powder" class="btn btn-powder">Shop the Protein Powder <span class="arrow">→</span></a>
       </div>
       <div class="hero-trust reveal d4">
         <span class="ht-item">
@@ -2048,7 +2053,7 @@ footer {
       <!-- Tile 4: Lemna Protein Bars, last in the scroll row so they sit quietly
            off-screen (Kinga 2026-09-30). Bar pages are hidden, so no product link. -->
       <a href="/rebel-club" class="tile tile-quiet reveal d3">
-        <div class="tile-hero" role="img" aria-label="Lemna leaf floating on water in a glass dish." style="background-image: url('/images/responsive/ingredients/lemna-macro-editorial-1x1-800.webp'); background-size: cover; background-position: center;">
+        <div class="tile-hero" role="img" aria-label="Lemna leaf (duckweed) floating on water in a glass dish." style="background-image: url('/images/responsive/ingredients/lemna-macro-editorial-1x1-800.webp'); background-size: cover; background-position: center;">
         </div>
         <div class="tile-body">
           <div class="tile-eyebrow">Protein Bars · In the works</div>
@@ -2081,6 +2086,15 @@ footer {
           <div class="ing-name">Lion's Mane</div>
           <div class="ing-latin">Hericium erinaceus</div>
           <div class="ing-dose">8:1 extract</div>
+        </div>
+      </div>
+
+      <div class="ing-card">
+        <div class="ing-img" style="background-image: url('/images/responsive/ingredients/lemna-macro-editorial-1x1-800.webp'); background-size: cover; background-position: center;"></div>
+        <div class="ing-body">
+          <div class="ing-name">Lemna Leaf Protein</div>
+          <div class="ing-latin">Lemna (duckweed) · Complete protein</div>
+          <div class="ing-dose">PDCAAS 1.0</div>
         </div>
       </div>
 
@@ -2157,15 +2171,6 @@ footer {
       </div>
 
       <div class="ing-card">
-        <div class="ing-img" style="background-image: url('/images/responsive/ingredients/lemna-macro-editorial-1x1-800.webp'); background-size: cover; background-position: center;"></div>
-        <div class="ing-body">
-          <div class="ing-name">Lemna Leaf Protein</div>
-          <div class="ing-latin">Lemna (duckweed) · Complete protein</div>
-          <div class="ing-dose">PDCAAS 1.0</div>
-        </div>
-      </div>
-
-      <div class="ing-card">
         <div class="ing-img" style="background-image: url('/images/responsive/ingredients/yellow-pea-macro-editorial-1x1-800.webp'); background-size: cover; background-position: center;"></div>
         <div class="ing-body">
           <div class="ing-name">Yellow Pea Protein</div>
@@ -2193,6 +2198,7 @@ footer {
   .sci .sci-num { font-family: var(--f-mono); font-size: 11px; letter-spacing: 0.2em; color: var(--brown-mute); margin-bottom: 14px; }
   .sci .sci-label { font-family: var(--f-display); font-weight: 500; font-size: 21px; line-height: 1.2; color: var(--sage); margin: 0 0 10px; }
   .sci .sci-why { font-family: var(--f-body); font-size: 16px; line-height: 1.55; color: var(--ink-soft); margin: 0 0 12px; }
+  .sci .sci-why a { color: var(--accent-text); text-decoration: underline; text-underline-offset: 3px; }
   @media (max-width: 880px) {
     .sci h2 { font-size: 26px; }
     .sci .sci-rows { grid-template-columns: 1fr; gap: 8px; }
@@ -2211,19 +2217,19 @@ footer {
         <img class="sci-icon" src="/images/icons/potent-mushrooms.svg" alt="" loading="lazy" width="40" height="40">
         <div class="sci-num">01 · The mushrooms</div>
         <h3 class="sci-label">Extracted, not just powdered</h3>
-        <p class="sci-why">A mushroom's good stuff is locked inside cell walls your gut can't break down. Eat the raw powder and most of it passes straight through. We extract with both water and oil to pull out the full range, so what's on the label reaches your cells.</p>
+        <p class="sci-why">A mushroom's good stuff is locked inside cell walls your gut can't break down. Eat the raw powder and most of it passes straight through. We use extracts made with hot water and alcohol, so both the water-soluble and the oil-soluble active compounds in the mushrooms are available for your body to digest. (Golden oyster is extracted with water only.)</p>
       </div>
       <div class="sci-row">
         <img class="sci-icon" src="/images/icons/sustainably-sourced.svg" alt="" loading="lazy" width="40" height="40">
         <div class="sci-num">02 · The plant protein</div>
-        <h3 class="sci-label">Lemna leaf, also known as duckweed</h3>
-        <p class="sci-why">Lemna leaf is one of the smallest flowering plants on Earth, and one of the most complete proteins in the plant kingdom. PDCAAS 1.0, all nine essential amino acids, grown in closed-loop water systems. Paired with organic yellow pea protein from regenerative farms.</p>
+        <h3 class="sci-label">Complete protein, results published</h3>
+        <p class="sci-why">Lemna leaf, also known as duckweed, is one of the smallest flowering plants on Earth and carries all nine essential amino acids on its own. We pair it with organic yellow pea protein from regenerative farms. Every batch is tested for heavy metals by an independent lab, and we publish the results on the <a href="/products/protein-powder#tested">product page</a>.</p>
       </div>
       <div class="sci-row">
-        <img class="sci-icon" src="/images/icons/delicious-orange.svg" alt="" loading="lazy" width="40" height="40">
-        <div class="sci-num">03 · The taste</div>
-        <h3 class="sci-label">A smooth mocha, not a mushroom</h3>
-        <p class="sci-why">Peruvian cacao and carob do the work, with a hint of Ceylon cinnamon and a little monk fruit. It tastes like a mocha with an undertone of cacao, so it's a cup you look forward to, not one you get through.</p>
+        <img class="sci-icon" src="/images/icons/ginseng.svg" alt="" loading="lazy" width="40" height="40">
+        <div class="sci-num">03 · The calm focus</div>
+        <h3 class="sci-label">L-theanine and panax ginseng</h3>
+        <p class="sci-why">Two ingredients most mushroom drinks skip. L-theanine, the amino acid naturally found in green tea, is known for a calm, focused kind of alertness, and every serving has 150mg. Panax ginseng is an adaptogen, traditionally used for energy during times of stress. Ours is standardised for ginsenosides.</p>
       </div>
     </div>
   </div>
@@ -2239,8 +2245,8 @@ footer {
     <div class="perform-grid">
       <div class="perform-image" style="background-image:url('/images/responsive/lifestyle/world-tennis-on-the-bench-2026-10-4x5-800.webp');"></div>
       <div class="perform-text">
-        <h2 class="reveal">For a calmer, more human morning.</h2>
-        <p class="reveal d1">It was never about more discipline or more inputs. It's about a simpler ritual you actually enjoy, made for people who'd rather do more with less. Founders, parents, athletes, the ones who read the label and want a calm, warm cup instead of another stimulant.</p>
+        <h2 class="reveal">Make your morning rituals <span class="serif-acc">count.</span></h2>
+        <p class="reveal d1">It doesn't take a ten-step routine. Start the day with a warm cup that has under 5mg of caffeine, or swap it in for that second coffee, for calm energy with no crash. Then give your body 22g of complete plant protein. A stronger foundation, with fewer steps.</p>
       </div>
     </div>
   </div>
