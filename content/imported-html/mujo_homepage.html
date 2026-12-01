@@ -166,10 +166,8 @@ h3 { font-size: clamp(20px, 3vw, 24px); letter-spacing: -0.015em; line-height: 1
 .btn-ghost { background: transparent; color: var(--ink); border-color: var(--ink); }
 .btn-ghost:hover { background: var(--sage); color: var(--cream); border-color: var(--sage); }
 /* Hero product buttons in the pouch colours (Kinga, 2026-12-01): orange for the Ritual, blue for the Protein Powder. Hero only. */
-.btn-ritual { background: #DA4E1D; color: var(--cream); border-color: transparent; }
-.btn-ritual:hover { background: #C24317; transform: translateY(-1px); box-shadow: 0 8px 24px rgba(218, 78, 29, 0.28); }
-.btn-powder { background: #2D3383; color: var(--cream); border-color: transparent; }
-.btn-powder:hover { background: #242A6E; transform: translateY(-1px); box-shadow: 0 8px 24px rgba(45, 51, 131, 0.28); }
+.btn-ritual, .btn-powder { background: var(--sage); color: var(--cream); border-color: var(--sage); }
+.btn-ritual:hover, .btn-powder:hover { background: var(--sage-mid); border-color: var(--sage-mid); transform: translateY(-1px); box-shadow: 0 8px 24px rgba(42, 24, 16, 0.22); }
 
 /* CTA pill (used inside ghost button) */
 .cta-pill {
