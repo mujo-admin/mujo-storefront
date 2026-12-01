@@ -68,6 +68,7 @@ body.locked { overflow: hidden; }
 .pdp-info-eyebrow { display: inline-flex; align-items: center; gap: 8px; font-family: var(--f-mono); font-size: 11px; letter-spacing: 0.18em; text-transform: uppercase; color: var(--orange-deep); margin-bottom: 12px; font-weight: 500; }
 .pdp-info-eyebrow .dot { width: 5px; height: 5px; border-radius: 50%; background: var(--orange); display: inline-block; }
 .pdp-title { font-size: clamp(32px, 6vw, 48px); margin-bottom: 10px; line-height: 1.02; letter-spacing: -0.025em; }
+.pdp-title-sub { display: block; margin-top: 10px; font-size: 16px; line-height: 1.3; letter-spacing: 0; font-weight: 400; color: var(--ink-soft); }
 .pdp-deck { font-size: 18px; color: var(--ink-soft); line-height: 1.5; margin-bottom: 18px; max-width: 480px; }
 .pdp-deck strong { color: var(--ink); font-weight: 500; }
 @media (min-width: 768px) { .pdp-deck { font-size: 19px; } }
@@ -411,8 +412,8 @@ body.locked { overflow: hidden; }
       <!-- Conversion panel -->
       <div class="pdp-info">
         <div class="pdp-info-eyebrow"><span class="dot"></span>Vanilla Bean</div>
-        <h1 class="pdp-title">Mujo Protein Powder</h1>
-        <p class="pdp-deck">The first protein powder made with Lemna leaf, a tiny water plant with complete protein. <strong>22g of plant protein</strong> and all nine essential amino acids per serving, 0g sugar. Smooth vanilla from real, fair trade Madagascar vanilla bean, with no artificial aftertaste. Blended thick and creamy like a milkshake.</p>
+        <h1 class="pdp-title">Mujo Protein Powder <span class="pdp-title-sub">Duckweed (Lemna leaf) and yellow pea protein</span></h1>
+        <p class="pdp-deck">The first protein powder made with Lemna leaf, also known as duckweed, a tiny water plant with complete protein. <strong>22g of plant protein</strong> and all nine essential amino acids per serving, 0g sugar. Smooth vanilla from real, fair trade Madagascar vanilla bean, with no artificial aftertaste. Blended thick and creamy like a milkshake.</p>
 
         <!-- Live Loox star rating (average + count), above the buy box. The product ID is
              stamped and the badge rendered by imported-page-runtime.tsx via lib/loox.ts.
@@ -589,7 +590,7 @@ body.locked { overflow: hidden; }
 
     <div class="ing-rail">
       <div class="ingx">
-                <div class="ingx-img" role="img" aria-label="Lemna leaf floating in a clear glass dish of water" style="background:url('/images/responsive/products/protein-powder/ingredient-lemna-leaf-2026-09-800.webp') center/cover no-repeat;"></div>
+                <div class="ingx-img" role="img" aria-label="Lemna leaf (duckweed) floating in a clear glass dish of water" style="background:url('/images/responsive/products/protein-powder/ingredient-lemna-leaf-2026-09-800.webp') center/cover no-repeat;"></div>
         <div class="ingx-tag">Protein</div>
         <div class="ingx-name">Lemna leaf</div>
         <ul>
@@ -638,10 +639,10 @@ body.locked { overflow: hidden; }
 <section class="sec" style="background:var(--sand);">
   <div class="container">
     <div class="lem-grid">
-            <div class="lem-visual" role="img" aria-label="Lemna leaf floating on clear water" style="background:url('/images/responsive/products/protein-powder/ingredient-lemna-leaf-2026-09-800.webp') center/cover no-repeat;"></div>
+            <div class="lem-visual" role="img" aria-label="Lemna leaf (duckweed) floating on clear water" style="background:url('/images/responsive/products/protein-powder/ingredient-lemna-leaf-2026-09-800.webp') center/cover no-repeat;"></div>
       <div class="lem-text">
         <span class="eyebrow">Meet Lemna leaf</span>
-        <h2>A tiny plant, grown on water.</h2>
+        <h2>Duckweed, a tiny plant grown on water.</h2>
         <p>Lemna leaf, also known as duckweed, is one of the smallest flowering plants on Earth. It floats on the surface of water, doubles about every 48 hours, and carries complete protein. Paired with yellow pea, each serving has <strong>9.8g of essential amino acids and 4.3g of BCAAs.</strong></p>
       </div>
     </div>
@@ -758,6 +759,11 @@ body.locked { overflow: hidden; }
       <details class="faq-item">
         <summary>Is it a complete protein?</summary>
         <div class="faq-body">Yes. It has all nine essential amino acids, and every one is above the FAO/WHO reference. Each 22g serving has <strong>9.8g of essential amino acids, 4.3g of BCAAs and 1,940mg of leucine.</strong></div>
+      </details>
+
+      <details class="faq-item">
+        <summary>What is duckweed protein?</summary>
+        <div class="faq-body">It's protein from duckweed, a family of tiny green plants that float on water. Ours comes from Lemna leaf, which is one kind of duckweed, so Lemna leaf protein and duckweed protein are the same thing. It carries all nine essential amino acids on its own, and we pair it with yellow pea protein.</div>
       </details>
 
       <details class="faq-item">
