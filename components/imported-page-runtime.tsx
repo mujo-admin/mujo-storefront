@@ -433,6 +433,15 @@ export function ImportedPageRuntime({ children }: ImportedPageRuntimeProps) {
       const target = ev.target as HTMLElement | null;
       if (!target) return;
 
+      // An in-page link to a closed <details> (for example "See our heavy metal
+      // test results" -> #tested) opens it, so the reader lands on the content.
+      const hashLink = target.closest<HTMLAnchorElement>('a[href^="#"]');
+      if (hashLink) {
+        const id = hashLink.getAttribute("href")?.slice(1);
+        const dest = id ? document.getElementById(id) : null;
+        if (dest instanceof HTMLDetailsElement) dest.open = true;
+      }
+
       // Merch PDP interactivity. The source HTMLs ship inline <script> blocks
       // that the loader strips for safety; these handlers restore the four
       // behaviors via event delegation. Each branch is gated on `closest()`
