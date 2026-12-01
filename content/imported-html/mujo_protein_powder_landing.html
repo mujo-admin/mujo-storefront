@@ -197,6 +197,50 @@ h1 em, h2 em, h3 em { font-family: var(--f-serif); font-style: italic; color: va
 .founder-sign-name { font-family: var(--f-display); font-weight: 600; color: var(--ink); font-size: 15px; letter-spacing: 0.02em; }
 .founder-sign-role { font-family: var(--f-mono); font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--brown); margin-top: 3px; }
 
+/* ===== HOW IT COMPARES (us vs typical plant protein, 2026-12-01) =====
+   Brown section, Mujo column as a raised cream card. Built to read as one
+   picture, so the same layout works as a 4:5 social tile. */
+.cmp { padding: 76px 0 72px; background: #2A1810; color: #F3F2E9; }
+@media (min-width: 768px) { .cmp { padding: 108px 0 100px; } }
+.cmp .container { max-width: 880px; }
+.cmp .eyebrow { color: #F2682F; }
+.cmp h2 { font-size: clamp(30px, 5.4vw, 46px); margin: 12px 0 14px; text-align: center; color: #F3F2E9; }
+.cmp h2 em { color: #F2682F; }
+.cmp .cmp-sub { text-align: center; font-size: 16px; color: rgba(243, 242, 233, 0.74); line-height: 1.6; max-width: 580px; margin: 0 auto 44px; }
+.cmp-table { width: 100%; table-layout: fixed; border-collapse: separate; border-spacing: 0; font-size: 15px; line-height: 1.4; }
+.cmp-table col.c-label { width: 23%; }
+.cmp-table col.c-us { width: 42%; }
+.cmp-table th, .cmp-table td { padding: 18px 20px; text-align: left; vertical-align: top; border-bottom: 1px solid rgba(243, 242, 233, 0.13); }
+.cmp-table tbody tr:last-child th, .cmp-table tbody tr:last-child td { border-bottom: 0; }
+.cmp-table thead th { border-bottom: 0; vertical-align: bottom; padding-bottom: 20px; font-family: var(--f-mono); font-size: 10.5px; letter-spacing: 0.14em; text-transform: uppercase; font-weight: 500; color: rgba(243, 242, 233, 0.6); }
+.cmp-table tbody th { font-family: var(--f-mono); font-size: 10.5px; letter-spacing: 0.12em; text-transform: uppercase; font-weight: 500; color: rgba(243, 242, 233, 0.6); padding-top: 21px; padding-left: 0; }
+.cmp-table td.cmp-them { color: rgba(243, 242, 233, 0.66); }
+/* The Mujo column: a cream card that runs the full height of the table. */
+.cmp-table .cmp-us { background: #F3F2E9; color: #2A1810; border-bottom-color: rgba(42, 24, 16, 0.1); font-weight: 600; font-size: 16px; position: relative; padding-left: 52px; }
+.cmp-table thead .cmp-us { border-radius: 14px 14px 0 0; padding: 26px 20px 20px 52px; color: #7D6452; font-weight: 500; font-size: 10.5px; }
+.cmp-table thead .cmp-us img { display: block; height: 26px; width: auto; margin: 0 0 8px; }
+.cmp-table tbody tr:last-child .cmp-us { border-radius: 0 0 14px 14px; padding-bottom: 26px; }
+.cmp-table tbody .cmp-us::before { content: ""; position: absolute; left: 20px; top: 19px; width: 20px; height: 20px; border-radius: 50%; background: #AE4329 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23F3F2E9' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='4 8.5 7 11.5 12 5.5'/%3E%3C/svg%3E") center/14px no-repeat; }
+.cmp-table .cmp-us span { display: block; font-weight: 400; font-size: 13.5px; color: #5A4636; margin-top: 3px; }
+.cmp-foot { text-align: center; margin-top: 40px; }
+.cmp-foot a { display: inline-block; padding: 13px 26px; border: 1px solid rgba(243, 242, 233, 0.5); border-radius: 999px; font-size: 14.5px; font-weight: 500; color: #F3F2E9; text-decoration: none; }
+.cmp-foot a:hover { background: #F3F2E9; color: #2A1810; }
+.cmp-note { text-align: center; font-size: 12px; color: rgba(243, 242, 233, 0.5); line-height: 1.6; max-width: 560px; margin: 18px auto 0; }
+@media (max-width: 560px) {
+  .cmp-table { font-size: 13.5px; }
+  .cmp-table col.c-label { width: 22%; }
+  .cmp-table col.c-us { width: 44%; }
+  .cmp-table th, .cmp-table td { padding: 15px 10px; }
+  .cmp-table tbody th, .cmp-table thead th { font-size: 10px; letter-spacing: 0.05em; }
+  .cmp-table tbody th { padding-top: 18px; }
+  .cmp-table .cmp-us { font-size: 14px; padding-left: 36px; }
+  .cmp-table thead .cmp-us { padding: 20px 10px 16px 14px; font-size: 9px; }
+  .cmp-table thead .cmp-us img { height: 20px; }
+  .cmp-table tbody .cmp-us::before { left: 11px; top: 16px; width: 17px; height: 17px; background-size: 12px; }
+  .cmp-table .cmp-us span { font-size: 12px; }
+  .cmp-table td.cmp-them { padding-left: 12px; padding-right: 0; }
+}
+
 /* ===== FAQ ===== */
 .faq-section { padding: 72px 0; background: var(--sand); }
 @media (min-width: 768px) { .faq-section { padding: 100px 0; } }
@@ -420,6 +464,32 @@ h1 em, h2 em, h3 em { font-family: var(--f-serif); font-style: italic; color: va
 
 <!-- ═══════════ THE TASTE ═══════════ -->
 <!-- Image + text, 3 points (Kinga 2026-10-01). Image: PP-16 stand-up still life with the flavour ingredients. -->
+<section class="cmp" id="compare">
+  <div class="container">
+    <p class="eyebrow center">How it compares</p>
+    <h2>Protein, without the <em>question marks.</em></h2>
+    <p class="cmp-sub">Most protein powders compete on grams. We think it matters just as much what the protein is, what comes with it, and whether you can see the test results.</p>
+    <table class="cmp-table">
+      <colgroup><col class="c-label"><col class="c-us"><col></colgroup>
+      <thead>
+        <tr><th></th><th class="cmp-us" scope="col"><img src="/images/logo/mujo-logo-clay.png" alt="Mujo" width="120" height="26">Protein Powder</th><th scope="col">Typical plant protein powder</th></tr>
+      </thead>
+      <tbody>
+          <tr><th scope="row">Main protein</th><td class="cmp-us">Lemna leaf (duckweed)<span>with yellow pea, both named on the pack</span></td><td class="cmp-them">Usually pea, rice or soy</td></tr>
+          <tr><th scope="row">Complete protein</th><td class="cmp-us">All nine essential amino acids<span>22g of protein a serving</span></td><td class="cmp-them">Varies by blend</td></tr>
+          <tr><th scope="row">Sugar</th><td class="cmp-us">0g</td><td class="cmp-them">Varies</td></tr>
+          <tr><th scope="row">Sweetener</th><td class="cmp-us">Monk fruit only<span>no stevia, no sugar alcohols</span></td><td class="cmp-them">Often stevia or sugar alcohols</td></tr>
+          <tr><th scope="row">Vanilla</th><td class="cmp-us">Real Madagascar vanilla bean<span>fair trade, with natural vanillin</span></td><td class="cmp-them">Often unnamed &ldquo;natural flavors&rdquo;</td></tr>
+          <tr><th scope="row">Texture</th><td class="cmp-us">Creamy and smooth<span>blended with water or milk</span></td><td class="cmp-them">Often chalky or gritty</td></tr>
+          <tr><th scope="row">Heavy metal testing</th><td class="cmp-us">Every batch<span>by an independent, accredited lab</span></td><td class="cmp-them">Often tested</td></tr>
+          <tr><th scope="row">Test results</th><td class="cmp-us">Published on the product page<span>lead not detected in the latest batch</span></td><td class="cmp-them">Rarely published</td></tr>
+      </tbody>
+    </table>
+    <p class="cmp-foot"><a href="/products/protein-powder#tested">See our heavy metal test results</a></p>
+    <p class="cmp-note">&ldquo;Typical&rdquo; describes what is common among plant protein powders sold in the US, not any one brand.</p>
+  </div>
+</section>
+
 <section class="taste">
   <div class="container">
     <div class="taste-grid">
