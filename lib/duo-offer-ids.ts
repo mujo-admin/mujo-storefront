@@ -1,6 +1,6 @@
 // Names shared between Stripe, the checkout and the Shopify order builder for
 // the Black Friday 2026 Daily Ritual Duo. No imports, so the order builder
-// stays free of env reads. Rules and dates: lib/duo-offer.ts.
+// stays free of env reads. The offer ran November 26 to 30, 2026 and its rules are gone; these names stay because past orders and the order tag still use them.
 
 /** $16 off once: the one-time pair costs $89 instead of $105. */
 export const DUO_ONETIME_COUPON_ID = "DAILY_RITUAL_DUO";

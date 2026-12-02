@@ -1,8 +1,6 @@
 "use client";
 
-import Link from "next/link";
 import { useEffect, useState } from "react";
-import { duoOfferPublic } from "lib/duo-offer";
 
 type AnnouncementLine = {
   primary: React.ReactNode;
@@ -35,34 +33,12 @@ const DEFAULT_LINES: AnnouncementLine[] = [
  * Auto-rotates lines if more than one is provided.
  * Mobile collapses the secondary line per nav-system v1.0 spec.
  */
-// Black Friday 2026: from Friday November 27 until the offer ends, the bar
-// announces the Daily Ritual Duo instead of WELCOME10 (which cannot be combined
-// with it). Switches itself on and off by the clock; see lib/duo-offer.ts.
-const DUO_LINES: AnnouncementLine[] = [
-  {
-    primary: (
-      <Link href="/duo" style={{ color: "inherit", textDecoration: "none" }}>
-        The Daily Ritual Duo: The Ritual + Protein Powder for{" "}
-        <strong>$89</strong>
-      </Link>
-    ),
-    secondary: (
-      <Link href="/duo" style={{ color: "inherit", textDecoration: "none" }}>
-        Free frother and free shipping, until November 30
-      </Link>
-    ),
-  },
-];
-
 export function AnnouncementBar({
   lines: linesProp,
   intervalMs = 5000,
 }: AnnouncementBarProps) {
   const [idx, setIdx] = useState(0);
-  // Checked after mount, so the server render and the first paint agree.
-  const [duo, setDuo] = useState(false);
-  useEffect(() => setDuo(duoOfferPublic()), []);
-  const lines = linesProp ?? (duo ? DUO_LINES : DEFAULT_LINES);
+  const lines = linesProp ?? DEFAULT_LINES;
 
   useEffect(() => {
     if (lines.length <= 1) return;
