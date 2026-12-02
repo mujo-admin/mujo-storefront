@@ -217,8 +217,8 @@ h1 em, h2 em, h3 em { font-family: var(--f-serif); font-style: italic; color: va
 .cmp-table td.cmp-them { color: rgba(243, 242, 233, 0.66); }
 /* The Mujo column: a cream card that runs the full height of the table. */
 .cmp-table .cmp-us { background: #F3F2E9; color: #2A1810; border-bottom-color: rgba(42, 24, 16, 0.1); font-weight: 600; font-size: 16px; position: relative; padding-left: 52px; }
-.cmp-table thead .cmp-us { border-radius: 14px 14px 0 0; padding: 26px 20px 20px 52px; color: #7D6452; font-weight: 500; font-size: 10.5px; }
-.cmp-table thead .cmp-us img { display: block; height: 26px; width: auto; margin: 0 0 8px; }
+.cmp-table thead .cmp-us { border-radius: 14px 14px 0 0; padding: 26px 20px 20px; text-align: center; color: #7D6452; font-weight: 500; font-size: 10.5px; }
+.cmp-table thead .cmp-us img { display: block; height: 26px; width: auto; margin: 0 auto 8px; }
 .cmp-table tbody tr:last-child .cmp-us { border-radius: 0 0 14px 14px; padding-bottom: 26px; }
 .cmp-table tbody .cmp-us::before { content: ""; position: absolute; left: 20px; top: 19px; width: 20px; height: 20px; border-radius: 50%; background: #AE4329 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23F3F2E9' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='4 8.5 7 11.5 12 5.5'/%3E%3C/svg%3E") center/14px no-repeat; }
 .cmp-table .cmp-us span { display: block; font-weight: 400; font-size: 13.5px; color: #5A4636; margin-top: 3px; }
@@ -227,18 +227,22 @@ h1 em, h2 em, h3 em { font-family: var(--f-serif); font-style: italic; color: va
 .cmp-foot a:hover { background: #F3F2E9; color: #2A1810; }
 .cmp-note { text-align: center; font-size: 12px; color: rgba(243, 242, 233, 0.5); line-height: 1.6; max-width: 560px; margin: 18px auto 0; }
 @media (max-width: 560px) {
-  .cmp-table { font-size: 13.5px; }
-  .cmp-table col.c-label { width: 22%; }
-  .cmp-table col.c-us { width: 44%; }
+  /* Phones: the table is wider than the screen, so the 'typical' column
+     runs off the right edge and the reader swipes to see it. */
+  .cmp-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; margin-right: -20px; padding-right: 20px; scrollbar-width: none; }
+  .cmp-scroll::-webkit-scrollbar { display: none; }
+  .cmp-table { font-size: 14px; width: 500px; }
+  .cmp-table col.c-label { width: 96px; }
+  .cmp-table col.c-us { width: 214px; }
   .cmp-table th, .cmp-table td { padding: 15px 10px; }
   .cmp-table tbody th, .cmp-table thead th { font-size: 10px; letter-spacing: 0.05em; }
   .cmp-table tbody th { padding-top: 18px; }
   .cmp-table .cmp-us { font-size: 14px; padding-left: 36px; }
-  .cmp-table thead .cmp-us { padding: 20px 10px 16px 14px; font-size: 9px; }
+  .cmp-table thead .cmp-us { padding: 20px 10px 16px; font-size: 9px; }
   .cmp-table thead .cmp-us img { height: 20px; }
   .cmp-table tbody .cmp-us::before { left: 11px; top: 16px; width: 17px; height: 17px; background-size: 12px; }
   .cmp-table .cmp-us span { font-size: 12px; }
-  .cmp-table td.cmp-them { padding-left: 12px; padding-right: 0; }
+  .cmp-table td.cmp-them, .cmp-table thead th:last-child { padding-left: 16px; padding-right: 0; }
 }
 
 /* ===== FAQ ===== */
@@ -469,7 +473,7 @@ h1 em, h2 em, h3 em { font-family: var(--f-serif); font-style: italic; color: va
     <p class="eyebrow center">How it compares</p>
     <h2>Protein, without the <em>question marks.</em></h2>
     <p class="cmp-sub">Most protein powders compete on grams. We think it matters just as much what the protein is, what comes with it, and whether you can see the test results.</p>
-    <table class="cmp-table">
+    <div class="cmp-scroll"><table class="cmp-table">
       <colgroup><col class="c-label"><col class="c-us"><col></colgroup>
       <thead>
         <tr><th></th><th class="cmp-us" scope="col"><img src="/images/logo/mujo-logo-clay.png" alt="Mujo" width="120" height="26">Protein Powder</th><th scope="col">Typical plant protein powder</th></tr>
@@ -484,7 +488,7 @@ h1 em, h2 em, h3 em { font-family: var(--f-serif); font-style: italic; color: va
           <tr><th scope="row">Heavy metal testing</th><td class="cmp-us">Every batch<span>by an independent, accredited lab</span></td><td class="cmp-them">Often tested</td></tr>
           <tr><th scope="row">Test results</th><td class="cmp-us">Published on the product page<span>lead not detected in the latest batch</span></td><td class="cmp-them">Rarely published</td></tr>
       </tbody>
-    </table>
+    </table></div>
     <p class="cmp-foot"><a href="/products/protein-powder#tested">See our heavy metal test results</a></p>
     <p class="cmp-note">&ldquo;Typical&rdquo; describes what is common among plant protein powders sold in the US, not any one brand.</p>
   </div>
