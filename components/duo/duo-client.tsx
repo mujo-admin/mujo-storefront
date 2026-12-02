@@ -1,19 +1,11 @@
-"use client";
-
 import Link from "next/link";
-import { useEffect, useState } from "react";
-import { useCart } from "components/cart/cart-context";
 import { PressBar } from "components/press-bar";
-import { itemFromCartLine, itemsValue, track } from "lib/analytics";
-import {
-  resolveProteinSelection,
-  resolveRitualSelection,
-} from "lib/cart/price-id-map";
-import type { CartLineItem } from "lib/cart/types";
-import { duoOfferActive } from "lib/duo-offer";
 
-const RITUAL_HANDLE = "mujo-ritual";
-const PROTEIN_HANDLE = "protein-powder";
+// /duo after Black Friday 2026. The Daily Ritual Duo offer ran November 26 to
+// 30; four sent emails still link here, so the page stays and says the offer
+// has ended, with both products at their normal prices. Nothing here touches
+// the cart or the checkout.
+
 const HERO =
   "/images/responsive/products/protein-powder/powder-iced-ritual-2026-09";
 
@@ -41,66 +33,7 @@ const TASTES = [
   },
 ];
 
-type Plan = "onetime" | "subscription";
-
-function pairFor(plan: Plan): CartLineItem[] | null {
-  const ritual = resolveRitualSelection("25", plan, "4wk");
-  const protein = resolveProteinSelection(plan, "4wk");
-  if (!ritual || !protein) return null;
-  return [
-    { stripePriceId: ritual.stripePriceId, ...ritual.line, quantity: 1 },
-    { stripePriceId: protein.stripePriceId, ...protein.line, quantity: 1 },
-  ];
-}
-
-/**
- * /duo — the Daily Ritual Duo. The buttons only fill the normal cart; the
- * checkout applies the offer by itself (lib/duo-offer.ts), so the same price
- * is reached from the product pages too.
- */
 export function DuoClient() {
-  const { cart, hydrated, setCart } = useCart();
-  // Decided after mount: the server render cannot know the visitor's clock.
-  const [active, setActive] = useState(true);
-  useEffect(() => setActive(duoOfferActive()), []);
-
-  function choose(plan: Plan) {
-    const pair = pairFor(plan);
-    if (!pair || !hydrated) return;
-    // The pair replaces any Ritual or Protein Powder line already in the cart
-    // (a leftover subscription line would otherwise turn the one-time duo into
-    // a mixed cart, which does not earn the offer). Everything else stays.
-    const kept = cart.items.filter(
-      (i) =>
-        i.productHandle !== RITUAL_HANDLE && i.productHandle !== PROTEIN_HANDLE,
-    );
-    setCart({ items: [...pair, ...kept], updatedAt: new Date().toISOString() });
-    const items = pair.map(itemFromCartLine);
-    track("add_to_cart", { items, value: itemsValue(items), currency: "USD" });
-    window.dispatchEvent(new CustomEvent("mujo:cart:open"));
-  }
-
-  if (!active) {
-    return (
-      <section className="duo duo-ended">
-        <p className="duo-eyebrow">Black Friday 2026</p>
-        <h1 className="duo-h1">
-          The Daily Ritual Duo has <em>ended.</em>
-        </h1>
-        <p className="duo-lead">Both are still here, any day of the year.</p>
-        <div className="duo-ended-links">
-          <Link className="duo-btn" href="/products/mujo-ritual">
-            The Ritual
-          </Link>
-          <Link className="duo-btn" href="/products/protein-powder">
-            Protein Powder
-          </Link>
-        </div>
-        <DuoStyles />
-      </section>
-    );
-  }
-
   return (
     <section className="duo">
       <div className="duo-grid">
@@ -124,19 +57,13 @@ export function DuoClient() {
         </div>
 
         <div className="duo-info">
-          <p className="duo-eyebrow">Black Friday · until November 30</p>
+          <p className="duo-eyebrow">Black Friday 2026</p>
           <h1 className="duo-h1">
-            The Daily Ritual <em>Duo.</em>
+            The Daily Ritual Duo has <em>ended.</em>
           </h1>
           <p className="duo-lead">
-            Our mushroom cacao and our new Protein Powder, together for the
-            first time.
-          </p>
-
-          <p className="duo-price">
-            <span className="duo-now">$89</span>
-            <s className="duo-was">$105</s>
-            <span className="duo-perks">Free frother · Free shipping</span>
+            The offer closed on November 30. Both are still here, any day of the
+            year, and they still go very well together.
           </p>
 
           <ul className="duo-list">
@@ -145,43 +72,30 @@ export function DuoClient() {
                 <strong>The Ritual</strong>, 25 servings. Tastes like a smooth
                 mocha, with under 5mg of caffeine.
               </span>
-              <span className="duo-val">$60</span>
+              <span className="duo-val">$60, or $50 when you subscribe</span>
             </li>
             <li>
               <span>
                 <strong>Protein Powder</strong>, 15 servings. Tastes like smooth
                 vanilla, with no artificial aftertaste. 22g of protein.
               </span>
-              <span className="duo-val">$45</span>
-            </li>
-            <li>
-              <span>
-                <strong>Electric frother</strong>, rechargeable.
-              </span>
-              <span className="duo-val">Free</span>
+              <span className="duo-val">$45, or $40 when you subscribe</span>
             </li>
           </ul>
 
-          <button
-            type="button"
-            className="duo-btn duo-btn-primary"
-            onClick={() => choose("onetime")}
-          >
-            Get the duo for $89
-          </button>
-
-          <div className="duo-sub">
-            <p>
-              <strong>Or subscribe to both.</strong> $69 for your first
-              delivery, then $90 every 4 weeks.
-            </p>
-            <button
-              type="button"
-              className="duo-btn"
-              onClick={() => choose("subscription")}
+          <div className="duo-ended-links">
+            <Link
+              className="duo-btn duo-btn-primary"
+              href="/products/mujo-ritual"
             >
-              Subscribe to both
-            </button>
+              Shop The Ritual
+            </Link>
+            <Link
+              className="duo-btn duo-btn-primary"
+              href="/products/protein-powder"
+            >
+              Shop Protein Powder
+            </Link>
           </div>
         </div>
       </div>
@@ -254,25 +168,6 @@ export function DuoClient() {
         </ul>
       </div>
 
-      <div className="duo-terms">
-        <h2>How it works</h2>
-        <p>
-          <strong>One-time order.</strong> Put The Ritual and the Protein Powder
-          in your cart and the pair becomes $89 at checkout, with a free frother
-          and free shipping. No code needed.
-        </p>
-        <p>
-          <strong>Subscription.</strong> Subscribe to both and your first
-          delivery is $69. Every delivery after that is $90 ($50 for The Ritual
-          and $40 for the Protein Powder). Subscribers always ship free, the
-          frother comes with your first delivery, and subscriptions have a
-          two-delivery minimum.
-        </p>
-        <p>
-          The offer cannot be combined with other codes. It ends on Monday,
-          November 30, 2026, at 11:59 pm Pacific time.
-        </p>
-      </div>
       <DuoStyles />
     </section>
   );
@@ -493,9 +388,9 @@ function DuoStyles() {
       }
       .duo-terms p { font-size: 14px; line-height: 1.65; color: var(--ink-soft); margin: 0 0 12px; }
       .duo-terms strong { color: var(--ink); font-weight: 600; }
-      .duo-ended { text-align: center; padding: 96px 24px 120px; }
-      .duo-ended .duo-lead { margin-left: auto; margin-right: auto; }
-      .duo-ended-links { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+      .duo-ended-links { display: flex; gap: 12px; flex-wrap: wrap; }
+      .duo-ended-links .duo-btn { flex: 1 1 200px; width: auto; }
+      .duo-val { text-align: right; white-space: normal; max-width: 9.5em; }
       @media (max-width: 860px) {
         .duo { padding: 20px 16px 56px; }
         .duo-grid { grid-template-columns: 1fr; gap: 28px; }
