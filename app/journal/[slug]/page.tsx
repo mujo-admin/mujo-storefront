@@ -31,6 +31,13 @@ const PUBLISHED: Record<string, Post> = {
       "The most abundant protein on Earth is in every green leaf, and almost none of it reaches your plate. Here's why, and how a tiny plant called Lemna, also known as duckweed, changes that.",
     headline: "The most common protein on Earth is one you've never bought",
   },
+  "heavy-metals-in-protein-powder": {
+    file: "mujo_journal_heavy-metals-in-protein-powder.html",
+    title: "Heavy Metals in Protein Powder: Our Test Results, Explained",
+    description:
+      "Why heavy metals turn up in protein powder, how to read a test result in micrograms, and our own numbers for lead, arsenic, cadmium and mercury, per serving.",
+    headline: "There's lead in protein powder. Is there any in ours?",
+  },
   "what-is-a-complete-protein": {
     file: "mujo_journal_what-is-a-complete-protein.html",
     title: "What Is a Complete Protein? A Simple Explanation",
