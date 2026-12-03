@@ -3,10 +3,10 @@ import { ImportedPage } from "components/imported-page";
 import { webPageSchema, mujoBrand, jsonLdScript } from "lib/schema";
 
 const DESCRIPTION =
-  "Meet Mujo Protein Powder: the first protein powder made with Lemna leaf. 22g of complete plant protein, 0g sugar, blended creamy like a milkshake. Pre-order now.";
+  "The first protein powder made with Lemna leaf (duckweed) as its main protein. 22g of complete plant protein, 0g sugar, blends creamy and smooth. Now shipping.";
 
 export const metadata: Metadata = {
-  title: "Plant-Based Protein Powder Made With Lemna Leaf",
+  title: "Plant-Based Protein Powder With Lemna Leaf (Duckweed)",
   description: DESCRIPTION,
   alternates: { canonical: "/protein-powder" },
   openGraph: {

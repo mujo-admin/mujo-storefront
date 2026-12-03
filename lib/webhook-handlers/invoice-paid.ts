@@ -17,6 +17,7 @@ import {
 } from 'lib/stripe-constants';
 import { trackOrderPlaced } from 'lib/klaviyo';
 import { sendCapiEvent } from 'lib/meta-capi';
+import { sendGa4Purchase } from 'lib/ga4-server';
 import {
   attributionFromMetadata,
   capiUserData,
@@ -35,6 +36,7 @@ import {
   upsertCustomerForStripe,
 } from './_helpers';
 import { factsFromInvoice } from './_order-facts';
+import { applySavedCancellation } from 'lib/subscription-minimum';
 
 type OrderType = 'subscription_initial' | 'subscription_renewal' | 'subscription_update';
 
@@ -82,11 +84,7 @@ export async function handleInvoicePaid(event: Stripe.Event) {
   const sub = await stripe.subscriptions.retrieve(stripeSubscriptionId);
   const period = extractSubscriptionPeriod(sub);
   const stripePriceId = sub.items.data[0]?.price.id ?? '';
-  // Protein Powder pre-order: the subscription starts in a trial until ship day
-  // (see /api/checkout-session), so signup produces a $0 invoice with no charge
-  // (handled by the no-charge early return below) and the FIRST real charge
-  // arrives as billing_reason=subscription_cycle. Treated as the initial order.
-  const isPreorder = sub.metadata?.preorder === 'protein-powder';
+  // Pre-order trial logic removed 2026-11-21 — powder now ships immediately.
 
   const existingSub = (
     await db
@@ -135,15 +133,37 @@ export async function handleInvoicePaid(event: Stripe.Event) {
   // Resolve charge id via payments → payment_intent → latest_charge
   const paymentIntentId = await extractInvoicePaymentIntentId(invoice, stripe);
   let chargeId: string | undefined;
+  let chargeFullyRefunded = false;
   if (paymentIntentId) {
     const pi = await stripe.paymentIntents.retrieve(paymentIntentId, {
       expand: ['latest_charge'],
     });
     const latest = pi.latest_charge;
     chargeId = typeof latest === 'string' ? latest : latest?.id;
+    chargeFullyRefunded = typeof latest === 'object' && latest !== null && latest.refunded === true;
+  }
+
+  // A fully discounted invoice (a 100%-off code) takes no payment, so there is
+  // no charge, but it is still an order that has to ship. Only when a discount
+  // is what made it free: a $0 invoice with nothing on it (a skipped delivery,
+  // a cadence change) is NOT an order.
+  if (!chargeId && invoice.id && invoice.total === 0 && invoice.subtotal > 0) {
+    chargeId = `free_${invoice.id}`;
   }
   if (!chargeId) {
     console.error('[invoice.paid] no charge id resolvable', { invoice: invoice.id });
+    return;
+  }
+
+  // The duplicate-subscription guard cancels a double-submitted subscription
+  // and refunds its charge within seconds. That payment must not turn into a
+  // normal-looking paid order (with a free frother) that then gets shipped.
+  if (chargeFullyRefunded) {
+    console.warn('[invoice.paid] charge already fully refunded, not creating an order', {
+      invoice: invoice.id,
+      chargeId,
+      subscription: stripeSubscriptionId,
+    });
     return;
   }
 
@@ -155,17 +175,12 @@ export async function handleInvoicePaid(event: Stripe.Event) {
     .limit(1);
   if (existingOrder.length > 0) {
     console.log('[invoice.paid] order already mirrored, skipping', { chargeId });
+    // A retry after the order was recorded must still finish this step.
+    await applySavedCancellation(sub);
     return;
   }
 
-  if (isPreorder && type === 'subscription_renewal') {
-    const priorOrders = await db
-      .select({ id: orderMirror.id })
-      .from(orderMirror)
-      .where(eq(orderMirror.stripeSubscriptionId, stripeSubscriptionId))
-      .limit(1);
-    if (priorOrders.length === 0) type = 'subscription_initial';
-  }
+  // (Pre-order reclassification block removed — powder charges immediately now.)
 
   // Build line items from the invoice
   const currencyCode = (invoice.currency ?? 'usd').toUpperCase();
@@ -326,6 +341,10 @@ export async function handleInvoicePaid(event: Stripe.Event) {
     shopifyOrder: shopifyOrder.name,
   });
 
+  // A cancellation saved before the second delivery takes effect now that the
+  // two-delivery minimum is met: no further charge after this order.
+  await applySavedCancellation(sub);
+
   // Server-fired analytics for the subscription initial purchase. Matches the
   // one-time path in checkout-completed.ts / payment-intent-succeeded.ts so
   // Klaviyo "Order Placed" + Meta CAPI "Purchase" cover both buyer journeys.
@@ -357,10 +376,25 @@ export async function handleInvoicePaid(event: Stripe.Event) {
       typeof sub.metadata?.mujo_event_id === 'string'
         ? sub.metadata.mujo_event_id
         : undefined;
-    // Pre-orders already reported the conversion at signup (Pixel on
-    // /checkout/success); the ship-day charge is weeks later, outside Meta's
-    // dedup window, so re-sending Purchase would double count.
-    const sendPurchase = Boolean(eventId) && !isPreorder;
+    // No Meta Purchase for a shopper who chose "No thanks" on the cookie bar.
+    const sendPurchase = Boolean(eventId) && sub.metadata?.tracking_declined !== '1';
+
+    // GA4 transaction id = the Checkout Session id, as on the success page,
+    // so a subscription and a one-time order are keyed the same way. Falls
+    // back to the invoice id (e.g. a subscription made outside Checkout).
+    let ga4TransactionId = invoice.id ?? stripeSubscriptionId ?? 'unknown';
+    if (stripeSubscriptionId) {
+      try {
+        const sessions = await stripe.checkout.sessions.list({
+          subscription: stripeSubscriptionId,
+          limit: 1,
+        });
+        if (sessions.data[0]?.id) ga4TransactionId = sessions.data[0].id;
+      } catch (err) {
+        console.error('[invoice.paid] checkout session lookup for GA4 failed', err);
+      }
+    }
+
     await Promise.allSettled([
       trackOrderPlaced({
         email,
@@ -383,11 +417,21 @@ export async function handleInvoicePaid(event: Stripe.Event) {
             console.error('[invoice.paid] Meta CAPI Purchase failed', err),
           )
         : Promise.resolve(),
+      sendGa4Purchase({
+        transactionId: ga4TransactionId,
+        value,
+        currency,
+        tax: (invoice.total_taxes ?? []).reduce((s, t) => s + (t.amount ?? 0), 0) / 100,
+        items: analyticsItems,
+        attribution,
+        purchaseType: 'subscription',
+      }),
     ]);
     console.log('[invoice.paid] analytics sent', {
       invoice: invoice.id,
       klaviyo: true,
       metaPurchase: sendPurchase,
+      ga4: ga4TransactionId,
     });
   }
 }

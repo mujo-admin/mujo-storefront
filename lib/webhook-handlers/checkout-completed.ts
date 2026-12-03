@@ -12,6 +12,7 @@ import { db, orderMirror } from 'db';
 import { stripe } from 'lib/stripe';
 import { trackOrderPlaced } from 'lib/klaviyo';
 import { sendCapiEvent } from 'lib/meta-capi';
+import { sendGa4Purchase } from 'lib/ga4-server';
 import {
   attributionFromMetadata,
   capiUserData,
@@ -93,6 +94,16 @@ export async function handleCheckoutCompleted(event: Stripe.Event) {
   } else if (session.payment_intent && typeof session.payment_intent === 'object') {
     const latest = session.payment_intent.latest_charge;
     chargeId = typeof latest === 'string' ? latest : latest?.id;
+  }
+  // A fully discounted checkout (a 100%-off code) takes no payment, so there is
+  // no charge, but it is still an order that has to ship.
+  if (
+    !chargeId &&
+    !session.payment_intent &&
+    session.amount_total === 0 &&
+    (session.payment_status === 'paid' || session.payment_status === 'no_payment_required')
+  ) {
+    chargeId = `free_${session.id}`;
   }
   if (!chargeId) {
     console.error('[checkout.completed] no charge id resolvable', { sessionId: session.id });
@@ -196,7 +207,8 @@ export async function handleCheckoutCompleted(event: Stripe.Event) {
     }).catch((err) =>
       console.error('[checkout.completed] Klaviyo Order Placed failed', err),
     ),
-    eventId
+    // No Meta Purchase for a shopper who chose "No thanks" on the cookie bar.
+    eventId && session.metadata?.tracking_declined !== '1'
       ? sendCapiEvent({
           eventName: 'Purchase',
           eventId,
@@ -207,10 +219,23 @@ export async function handleCheckoutCompleted(event: Stripe.Event) {
           console.error('[checkout.completed] Meta CAPI Purchase failed', err),
         )
       : Promise.resolve(),
+    // GA4 hears about the sale from here only (the browser no longer sends
+    // purchase to GA4), so buyers with blockers are counted too.
+    sendGa4Purchase({
+      transactionId: session.id,
+      value,
+      currency,
+      tax: (session.total_details?.amount_tax ?? 0) / 100,
+      shipping: (session.shipping_cost?.amount_total ?? 0) / 100,
+      items: analyticsItems,
+      attribution,
+      purchaseType: 'onetime',
+    }),
   ]);
   console.log('[checkout.completed] analytics sent', {
     sessionId: session.id,
     klaviyo: true,
     metaPurchase: Boolean(eventId),
+    ga4: true,
   });
 }

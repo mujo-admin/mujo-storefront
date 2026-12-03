@@ -4,8 +4,8 @@
 // renders the form inside an iframe pinned to /checkout.
 //
 // Replaces the Phase 2 /api/payment-intent path (Stripe Elements). W2's legacy
-// /api/checkout (mode='hosted', returns url) stays alive as the 30-day stale-tab
-// compat shim.
+// /api/checkout (hosted) route was removed 2026-11-23: nothing called it and it
+// had weaker checks than this one.
 
 import { after, NextRequest } from 'next/server';
 import Stripe from 'stripe';
@@ -20,11 +20,10 @@ import {
   SHIPPING_RATE_FREE_ID,
   SUPPRESS_EXPRESS_FOR_MERCH,
   SUPPORTED_COUNTRIES,
-  PROTEIN_PREORDER_CHARGE_AT,
   PROTEIN_PRICE_IDS,
-  PROTEIN_PREORDER_SHIP_LABEL,
   isProteinSubscriptionPrice,
   isRitualSubscriptionPrice,
+  isSellablePriceId,
 } from 'lib/stripe-constants';
 import { resolveMerchPriceId } from 'lib/cart/merch-config';
 import {
@@ -52,7 +51,10 @@ const cartLineItemSchema = z.object({
 
 const requestSchema = z.object({
   items: z.array(cartLineItemSchema).min(1).max(20),
-  /** Optional pre-fill (Phase 4 will pass it from session). */
+  /**
+   * Optional email pre-fill for a guest. It only ever pre-fills the email box:
+   * it is never used to look up or attach an existing customer (see below).
+   */
   customerEmail: z.string().email().optional(),
   /** Origin URL for return_url construction (server can read host header but client knows the canonical origin). */
   origin: z.string().url(),
@@ -151,29 +153,27 @@ export async function POST(req: NextRequest) {
     );
   }
 
-  const mode = determineMode(parsed);
-
-  // Protein Powder pre-order subscriptions check out on their own: the whole
-  // subscription gets a trial until ship day, which must not delay another
-  // product, and a first invoice that bills other items now would mirror a
-  // Shopify order with an unshipped powder line on it.
-  const hasProteinSub = parsed.items.some((i) => isProteinSubscriptionPrice(i.stripePriceId));
-  if (hasProteinSub && parsed.items.some((i) => !isProteinSubscriptionPrice(i.stripePriceId))) {
+  // Only Prices the storefront actually sells. Without this any active Price in
+  // the Stripe account could be bought by a hand-built request, including the
+  // $0 frother gift Price and old or internal Prices.
+  const unknownPrice = parsed.items.find((i) => !isSellablePriceId(i.stripePriceId));
+  if (unknownPrice) {
+    console.warn('[checkout-session] rejected a Price that is not for sale', {
+      priceId: unknownPrice.stripePriceId,
+    });
     return Response.json(
       {
-        error: 'preorder_checkout_alone',
+        error: 'price_not_for_sale',
         message:
-          'Protein Powder subscriptions are a pre-order, so they check out on their own. Please buy the other items separately, or switch the powder to a one-time purchase.',
+          'Something in your cart is no longer available. Please remove it and add it again.',
       },
       { status: 400 },
     );
   }
-  // Charge-on-ship (Kinga 2026-09-30): card saved today, first invoice on ship
-  // day. Stripe requires trial_end ≥ 48h ahead; after that the pre-order window
-  // has closed and the subscription simply starts (and bills) today.
+
+  const mode = determineMode(parsed);
+
   const nowSec = Math.floor(Date.now() / 1000);
-  const proteinPreorder =
-    hasProteinSub && PROTEIN_PREORDER_CHARGE_AT - nowSec > 49 * 3600;
 
   const eventId = randomUUID();
 
@@ -185,6 +185,8 @@ export async function POST(req: NextRequest) {
   const restorePath = buildRestorePath(parsed.items);
   const trackingMetadata: Record<string, string> = {
     ...attribution,
+    // Carried to the webhook so the server-sent Meta Purchase is skipped too.
+    ...(parsed.trackingDeclined ? { tracking_declined: '1' } : {}),
     ...(restorePath ? { restore: restorePath.slice(0, 480) } : {}),
   };
 
@@ -193,12 +195,12 @@ export async function POST(req: NextRequest) {
   // Phase 4 pre-fill: if the customer is signed in, hand Stripe the saved
   // Stripe customer ID. Embedded Checkout will then surface the customer's
   // saved cards (off-session payment methods) automatically and pre-fill the
-  // billing address from prior sessions. Falls back to customer_email so a
-  // session-less request from the same browser still gets email pre-fill.
+  // billing address from prior sessions. A signed-in shopper's own email always
+  // wins over one sent in the request.
   const session = await getSession();
   const customerId = session?.stripeCustomerId ?? null;
   const customerEmail =
-    parsed.customerEmail ?? session?.email ?? undefined;
+    session?.email ?? parsed.customerEmail ?? undefined;
 
   const params: SessionCreateParams = {
     // Dahlia API renamed: 'embedded' → 'embedded_page', 'hosted' → 'hosted_page'.
@@ -237,7 +239,11 @@ export async function POST(req: NextRequest) {
           'Free US shipping on orders over $100 (and on every subscription). Ships from our US fulfilment partners.',
       },
       submit: {
-        message: '30-day money-back guarantee. Cancel or change your subscription after two billing cycles.',
+        // The subscription terms belong on a subscription checkout only.
+        message:
+          mode === 'subscription'
+            ? '30-day money-back guarantee. Subscriptions have a two-delivery minimum. Cancel any time in your account: a cancellation made before your second delivery takes effect right after it.'
+            : '30-day money-back guarantee.',
       },
     },
     expires_at: nowSec + SESSION_TTL_SECONDS,
@@ -247,12 +253,6 @@ export async function POST(req: NextRequest) {
     metadata: {
       ...trackingMetadata,
       mujo_event_id: eventId,
-      // Read by /checkout/success for pre-order copy (ships by the ship date,
-      // and for subscriptions nothing is charged today).
-      ...(parsed.items.some((i) => (Object.values(PROTEIN_PRICE_IDS) as string[]).includes(i.stripePriceId))
-        ? { preorder_item: 'protein-powder' }
-        : {}),
-      ...(proteinPreorder ? { preorder_charge: 'on-ship' } : {}),
     },
   };
 
@@ -276,35 +276,19 @@ export async function POST(req: NextRequest) {
     const hasMerch = parsed.items.some(
       (i) => resolveMerchPriceId(i.stripePriceId) !== null,
     );
-    // No Express on a pre-order: paying $15 for speed on something that ships
-    // on the ship date would mislead. Same switch as merch.
-    const hasPreorder = parsed.items.some((i) =>
-      (Object.values(PROTEIN_PRICE_IDS) as string[]).includes(i.stripePriceId),
-    );
-    params.shipping_options = buildShippingOptions(subtotalCents, hasMerch || hasPreorder);
+    params.shipping_options = buildShippingOptions(subtotalCents, hasMerch);
     // allow_promotion_codes lets customers type a code at checkout — this is the
     // path the first-buyer WELCOME10 code (coupon MUJO_FIRST_10, 10% off once,
     // first_time_transaction only) rides on, plus any partner / press codes.
     params.allow_promotion_codes = true;
   } else if (mode === 'subscription') {
-    params.subscription_data = proteinPreorder
-      ? {
-          trial_end: PROTEIN_PREORDER_CHARGE_AT,
-          metadata: {
-            ...attribution,
-            mujo_event_id: eventId,
-            preorder: 'protein-powder',
-          },
-        }
-      : { metadata: { ...attribution, mujo_event_id: eventId } };
-    if (proteinPreorder) {
-      params.custom_text = {
-        ...params.custom_text,
-        submit: {
-          message: `Pre-order: your card is saved today and first charged on ${PROTEIN_PREORDER_SHIP_LABEL}, when your first pouch ships. 30-day money-back guarantee. Cancel or change after two deliveries.`,
-        },
-      };
-    }
+    params.subscription_data = {
+      metadata: {
+        ...attribution,
+        ...(parsed.trackingDeclined ? { tracking_declined: '1' } : {}),
+        mujo_event_id: eventId,
+      },
+    };
     // The 15% subscriber discount is BAKED INTO the subscription Price (mirrored
     // at $55.25, not $65 + coupon — see scripts/mirror-shopify-to-stripe.ts). We
     // apply NO coupon here, which leaves Stripe Checkout's single discount slot
@@ -338,17 +322,23 @@ export async function POST(req: NextRequest) {
   // Stripe rejects passing both `customer` and `customer_email` on the same
   // session — `customer` wins when available because it unlocks saved cards.
   //
-  // For guests (no signed-in stripeCustomerId) we still try to REUSE an
-  // existing Stripe Customer matched by email, rather than letting Stripe spin
-  // up a brand-new Customer on every attempt. This is dedup layer 1 (the May
-  // 2026 double-bill root cause: 3 pay attempts → 3 Customers → 3 subs). Layer
-  // 2 — the duplicate-subscription guard in the customer.subscription.created
-  // webhook — needs all attempts on ONE Customer to recognize them as dupes.
+  // An existing Stripe Customer is attached ONLY when it comes from the signed-in
+  // session, i.e. the shopper has proven the account is theirs. Until
+  // 2026-11-23 a guest request was also matched to an existing Customer by the
+  // email in the request body. That email is unverified, so anyone who knew a
+  // subscriber's address could open a checkout on that subscriber's Customer and
+  // (through customer_update below) overwrite the saved shipping address their
+  // renewals ship to. The storefront itself never sent that email, so the
+  // lookup did nothing for real shoppers. Guests now always get a fresh Customer.
+  //
+  // A signed-in shopper whose account has no Stripe Customer linked yet (an
+  // older Shopify customer) is still matched by email, because the session
+  // email was verified by the login link.
   let resolvedCustomerId = customerId;
-  if (!resolvedCustomerId && customerEmail) {
+  if (!resolvedCustomerId && session?.email) {
     try {
       const existing = await stripe.customers.list({
-        email: customerEmail,
+        email: session.email,
         limit: 1,
       });
       resolvedCustomerId = existing.data[0]?.id ?? null;
@@ -408,8 +398,11 @@ export async function POST(req: NextRequest) {
     // after(): runs once the response is sent and keeps the function alive
     // until it finishes. A bare fire-and-forget call can be cut off on serverless.
     const referer = req.headers.get('referer') ?? undefined;
+    // Not sent for a shopper who chose "No thanks" on the cookie bar.
     after(() =>
-      sendCapiEvent({
+      parsed.trackingDeclined
+        ? Promise.resolve()
+        : sendCapiEvent({
         eventName: 'InitiateCheckout',
         eventId,
         eventSourceUrl: referer,

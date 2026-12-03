@@ -34,10 +34,11 @@ const DEFAULT_LINES: AnnouncementLine[] = [
  * Mobile collapses the secondary line per nav-system v1.0 spec.
  */
 export function AnnouncementBar({
-  lines = DEFAULT_LINES,
+  lines: linesProp,
   intervalMs = 5000,
 }: AnnouncementBarProps) {
   const [idx, setIdx] = useState(0);
+  const lines = linesProp ?? DEFAULT_LINES;
 
   useEffect(() => {
     if (lines.length <= 1) return;
@@ -48,7 +49,7 @@ export function AnnouncementBar({
     return () => clearInterval(id);
   }, [lines.length, intervalMs]);
 
-  const line = lines[idx]!;
+  const line = lines[idx] ?? lines[0]!;
 
   return (
     <div

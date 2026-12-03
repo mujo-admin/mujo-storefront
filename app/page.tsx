@@ -9,13 +9,13 @@ import {
 export const metadata: Metadata = {
   title: "Mujo · Mushroom Coffee Alternative & Lemna Protein Powder",
   description:
-    "A mushroom coffee alternative and a plant-based protein powder made with Lemna leaf. Caffeine-light, real ingredients, for people who read the label.",
+    "A mushroom coffee alternative and a plant-based protein powder made with Lemna leaf (duckweed). Caffeine-light, real ingredients, for people who read the label.",
   alternates: { canonical: "/" },
   openGraph: {
     type: "website",
     title: "Mujo · Mushroom Coffee Alternative & Lemna Protein Powder",
     description:
-      "A mushroom coffee alternative and a plant-based protein powder made with Lemna leaf. Caffeine-light, real ingredients, for people who read the label.",
+      "A mushroom coffee alternative and a plant-based protein powder made with Lemna leaf (duckweed). Caffeine-light, real ingredients, for people who read the label.",
   },
 };
 

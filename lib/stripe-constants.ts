@@ -10,8 +10,7 @@ export const SHIPPING_RATE_FLAT_ID = process.env.STRIPE_SHIPPING_FLAT_ID ?? "";
 // + the env var is set; buildShippingOptions() only offers Express when present,
 // so checkout degrades gracefully (Free/Standard still work) before then.
 //
-// Switched OFF 2026-10-06 (Kinga): one shipping type only, so checkout reads the
-// same for every product (pre-orders never had Express). Set to true to offer
+// Switched OFF 2026-10-06 (Kinga): one shipping type only. Set to true to offer
 // it again; the rate and env var are left in place.
 export const EXPRESS_SHIPPING_ENABLED = false;
 export const SHIPPING_RATE_EXPRESS_ID = EXPRESS_SHIPPING_ENABLED
@@ -31,7 +30,7 @@ export const SUPPRESS_EXPRESS_FOR_MERCH = true;
 
 // Ritual Stripe Price IDs — populated by scripts/fetch-ritual-price-ids.mjs.
 // Mirrored to NEXT_PUBLIC_* for client-side consumption by the PDP buy box.
-// Price IDs are not secret (they're posted to /api/checkout from the browser).
+// Price IDs are not secret (they're posted to /api/checkout-session from the browser).
 //
 // The 10-serving bag is one-time only (no subscription Price). Smaller bag,
 // higher unit cost — never carries the MUJO_SUB_15 discount.
@@ -67,10 +66,9 @@ export const RITUAL_LEGACY_SUB_PRICE_IDS: string[] = (
   .map((id) => id.trim())
   .filter(Boolean);
 
-// Protein Powder (Vanilla Bean, 450g / 15 servings). $45 one-time pre-order.
-// No subscription is sold until the powder ships (Kinga 2026-10-05); the sub-*
-// keys stay so the dormant subscription path keeps compiling, and are simply
-// unset in every environment. Created Stripe-only by scripts/create-protein-prices.mjs.
+// Protein Powder (Vanilla Bean, 450g / 15 servings). $45 one-time, $40
+// subscription (save $5). Every 4 or 8 weeks, 2-order minimum.
+// Created Stripe-only by scripts/create-protein-prices.mjs.
 export const PROTEIN_PRICE_IDS = {
   onetime: process.env.NEXT_PUBLIC_PROTEIN_PRICE_ONETIME ?? "",
   "sub-2wk": process.env.NEXT_PUBLIC_PROTEIN_PRICE_SUB_2W ?? "",
@@ -80,14 +78,6 @@ export const PROTEIN_PRICE_IDS = {
 } as const;
 export type ProteinCadence = "2wk" | "4wk" | "6wk" | "8wk";
 
-// Pre-order (Kinga 2026-09-30): one-time buyers pay at checkout; subscribers
-// save their card and are FIRST charged when the first batch ships. The
-// subscription is created with trial_end at this moment, so the first real
-// invoice lands on ship day. Stripe needs trial_end ≥ 48h in the future, so the
-// pre-order window closes automatically 2 days before (checkout falls back to
-// charging immediately once the date is too close or has passed).
-export const PROTEIN_PREORDER_CHARGE_AT = 1795100400; // 2026-11-19 15:00 UTC
-export const PROTEIN_PREORDER_SHIP_LABEL = "November 19";
 
 /** True if this Price ID is any Protein Powder subscription Price. */
 export function isProteinSubscriptionPrice(id: string): boolean {
@@ -193,3 +183,22 @@ export const MERCH_PRICE_IDS = {
 } as const;
 
 export type MerchPriceKey = keyof typeof MERCH_PRICE_IDS;
+
+// Every Stripe Price a shopper may put through checkout: the Ritual, the
+// Protein Powder and the merch Prices above, and nothing else. The checkout
+// route rejects any other Price ID, so a hand-built request cannot buy at an
+// old, internal or $0 Price (the free-frother gift Price is deliberately NOT in
+// this list: only the server adds it). Legacy subscription Prices are renewed
+// on, never sold, so they are not sellable either.
+const SELLABLE_PRICE_IDS: ReadonlySet<string> = new Set(
+  [
+    ...Object.values(RITUAL_PRICE_IDS),
+    ...Object.values(PROTEIN_PRICE_IDS),
+    ...Object.values(MERCH_PRICE_IDS),
+  ].filter((id) => id && id !== FROTHER_GIFT_PRICE_ID),
+);
+
+/** True if this Price ID is one the storefront sells at checkout. */
+export function isSellablePriceId(id: string): boolean {
+  return SELLABLE_PRICE_IDS.has(id);
+}

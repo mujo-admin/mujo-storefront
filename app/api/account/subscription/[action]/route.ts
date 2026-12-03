@@ -18,12 +18,14 @@ import Stripe from "stripe";
 import { z } from "zod";
 import { db, subscriptions } from "db";
 import { stripe } from "lib/stripe";
+import { publicStripeMessage } from "lib/public-error";
 import {
   getSubscriptionCycleSeconds,
   syncSubscriptionToDb,
 } from "lib/webhook-handlers/_helpers";
 import { getSession, refreshSession } from "lib/session";
 import { RITUAL_PRICE_IDS, isRitualSubscriptionPrice } from "lib/stripe-constants";
+import { CANCEL_AFTER_MINIMUM_KEY, isUnderMinimum } from "lib/subscription-minimum";
 
 export const dynamic = "force-dynamic";
 
@@ -44,6 +46,13 @@ const ACTIVE_SUB_STATUSES = [
   "past_due",
   "paused",
 ] as const;
+
+// Pause and skip open after the second delivery. Cancel is never refused: see
+// lib/subscription-minimum.ts.
+const MINIMUM_GATED_ACTIONS: ReadonlySet<Action> = new Set(["pause", "skip-next"]);
+
+// "Send my next box now" bills at most once in this window.
+const SEND_NOW_COOLDOWN_SECONDS = 10 * 60;
 
 const pauseSchema = z.object({
   cycles: z.number().int().min(1).max(3).default(1),
@@ -122,24 +131,29 @@ export async function POST(
   }
 
   // Protein Powder guard. change-frequency / swap map to RITUAL Prices only, so
-  // a non-Ritual subscription must never use them. And a pre-order still in its
-  // trial (first charge on ship day) must not be skipped, paused or sent now:
-  // send-now sets trial_end="now", which would bill before the powder exists.
+  // a non-Ritual subscription must never use them.
   if (subRow.stripePriceId && !isRitualSubscriptionPrice(subRow.stripePriceId)) {
-    const preorderTrialing =
-      subRow.status === "trialing" &&
-      (subRow.metadata as Record<string, unknown> | null)?.preorder === "protein-powder";
-    if (action === "change-frequency" || action === "swap" || (preorderTrialing && action !== "cancel")) {
+    if (action === "change-frequency" || action === "swap") {
       return Response.json(
         {
           error: "not_available_for_this_subscription",
-          message: preorderTrialing
-            ? "Your pre-order ships on November 19. You can change or pause deliveries after your first pouch ships, or email hello@mujoworld.com and we'll help."
-            : "This change isn't available for this subscription yet. Email hello@mujoworld.com and we'll sort it for you.",
+          message: "This change isn't available for this subscription yet. Email hello@mujoworld.com and we'll sort it for you.",
         },
         { status: 409 },
       );
     }
+  }
+
+  const underMinimum = await isUnderMinimum(subRow);
+  if (underMinimum && MINIMUM_GATED_ACTIONS.has(action)) {
+    return Response.json(
+      {
+        error: "minimum_not_met",
+        message:
+          "You can pause or skip after your second delivery. You can cancel any time: your subscription then ends after that second delivery. Need a hand? Email hello@mujoworld.com.",
+      },
+      { status: 409 },
+    );
   }
 
   let body: Record<string, unknown> = {};
@@ -198,13 +212,28 @@ export async function POST(
       const feedback = STRIPE_FEEDBACK_MAP[parsed.reason] ?? "other";
       updatedSub = await stripe.subscriptions.update(
         subRow.stripeSubscriptionId,
-        {
-          cancel_at_period_end: true,
-          cancellation_details: {
-            feedback,
-            comment: parsed.comment,
-          },
-        },
+        underMinimum
+          ? {
+              // Before the second delivery: the cancellation is accepted and
+              // saved now, and takes effect right after that delivery (the
+              // invoice.paid handler then ends the subscription). Ending "at
+              // period end" here would stop it before the second delivery.
+              // (Stripe only accepts cancellation_details on a subscription
+              // that is set to cancel, so the reason waits in metadata.)
+              metadata: {
+                [CANCEL_AFTER_MINIMUM_KEY]: "1",
+                cancel_requested_at: new Date().toISOString(),
+                cancel_feedback: feedback,
+                cancel_comment: (parsed.comment ?? "").slice(0, 480),
+              },
+            }
+          : {
+              cancel_at_period_end: true,
+              cancellation_details: {
+                feedback,
+                comment: parsed.comment,
+              },
+            },
       );
     } else if (action === "resume") {
       // Clear pause_collection AND cancel_at_period_end in one call. Stripe
@@ -215,21 +244,77 @@ export async function POST(
         {
           pause_collection: "",
           cancel_at_period_end: false,
+          // Also withdraws a cancellation saved before the second delivery.
+          metadata: {
+            [CANCEL_AFTER_MINIMUM_KEY]: "",
+            cancel_requested_at: "",
+            cancel_feedback: "",
+            cancel_comment: "",
+          },
         },
       );
     } else if (action === "send-now") {
-      // Advance billing — bills immediately and resets the cycle anchor to now.
-      // `trial_end: 'now'` is required because skip-next uses trial_end to
-      // shift the next charge date forward; without clearing it, Stripe
-      // rejects the anchor change ("trial_end cannot be after
-      // billing_cycle_anchor"). Acts both as a customer-facing "Send my
-      // next box now" action AND as recovery from over-pausing during testing.
+      // "Send my next box now": charge one full box today and start a fresh
+      // cycle from today.
+      //
+      // Ending a trial is the one Stripe update that bills a full period on
+      // the spot (proven in the sandbox, 2026-11-24). Resetting
+      // `billing_cycle_anchor` does not: with prorations it charged nothing
+      // and left a stray item on the next renewal, without prorations it
+      // started a new period that was never invoiced.
+      //
+      // So an active subscription is first put on a trial that ends on its
+      // existing renewal date (a no-charge step, the same one change-frequency
+      // uses), and then the trial is ended now. If the card is declined the
+      // second step is refused and nothing else has changed: the next box
+      // still goes out on the original date.
+      const current = await stripe.subscriptions.retrieve(
+        subRow.stripeSubscriptionId,
+      );
+      const item = current.items.data[0];
+      if (!item) {
+        return Response.json({ error: "no_subscription_item" }, { status: 502 });
+      }
+      if (current.pause_collection) {
+        return Response.json(
+          {
+            error: "subscription_paused",
+            message:
+              "Your subscription is paused. Resume it first, then you can send a box right away.",
+          },
+          { status: 409 },
+        );
+      }
+      // A second tap, or a retry after a slow response, must not bill twice.
+      const secondsSincePeriodStart =
+        Math.floor(Date.now() / 1000) - item.current_period_start;
+      if (
+        current.status === "active" &&
+        secondsSincePeriodStart < SEND_NOW_COOLDOWN_SECONDS
+      ) {
+        return Response.json(
+          {
+            error: "already_sent",
+            message:
+              "We've just billed a box for you, so it's on its way. If you'd like another one, try again in a few minutes.",
+          },
+          { status: 409 },
+        );
+      }
+      if (current.status !== "trialing") {
+        await stripe.subscriptions.update(subRow.stripeSubscriptionId, {
+          trial_end: item.current_period_end,
+          proration_behavior: "none",
+        });
+      }
       updatedSub = await stripe.subscriptions.update(
         subRow.stripeSubscriptionId,
         {
-          billing_cycle_anchor: "now",
           trial_end: "now",
-          proration_behavior: "create_prorations",
+          proration_behavior: "none",
+          // A declined card refuses the update instead of leaving an unpaid
+          // invoice and a box that never ships.
+          payment_behavior: "error_if_incomplete",
         },
       );
     } else if (action === "change-frequency") {
@@ -330,7 +415,7 @@ export async function POST(
         message: err.message,
       });
       return Response.json(
-        { error: err.code ?? "stripe_error", message: err.message },
+        { error: err.code ?? "stripe_error", message: publicStripeMessage(err) },
         { status: err.statusCode ?? 502 },
       );
     }

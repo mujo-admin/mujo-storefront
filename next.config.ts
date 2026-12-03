@@ -34,6 +34,28 @@ const config: NextConfig = {
   async headers() {
     return [
       {
+        // Baseline security headers on every page and API response.
+        //  - frame-ancestors / X-Frame-Options: no other site may embed Mujo
+        //    pages (clickjacking). Stripe's checkout is an iframe INSIDE our
+        //    page, which this does not affect.
+        //  - nosniff: browsers must not guess a file's type.
+        //  - Referrer-Policy: other sites see only "mujoworld.com", never a
+        //    full URL (checkout URLs carry session ids).
+        //  - Permissions-Policy: the site never needs camera, microphone or
+        //    location. Payment is deliberately NOT restricted (Apple/Google Pay).
+        // A full Content-Security-Policy is a separate, later step: the
+        // imported pages rely on inline styles and third-party tags, so it has
+        // to be rolled out in report-only mode first.
+        source: "/:path*",
+        headers: [
+          { key: "Content-Security-Policy", value: "frame-ancestors 'self'" },
+          { key: "X-Frame-Options", value: "SAMEORIGIN" },
+          { key: "X-Content-Type-Options", value: "nosniff" },
+          { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+          { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=()" },
+        ],
+      },
+      {
         // Self-hosted fonts in public/fonts/ — cache aggressively.
         // Filenames don't change, so 1-year cache is safe.
         source: "/fonts/:path*",
@@ -106,6 +128,16 @@ const config: NextConfig = {
       { source: "/products/vitality-brew", destination: "/products/mujo-ritual", permanent: true },
       { source: "/products/mujo-hoodie", destination: "/shop", permanent: true },
       { source: "/blogs/news/tagged/:tag*", destination: "/journal", permanent: true },
+      // More old Shopify addresses that still answered "not found" (audited
+      // 2026-11-24: Ahrefs broken links + a link in our own terms page).
+      { source: "/pages/ingredients", destination: "/ingredients", permanent: true },
+      { source: "/policies/refund-policy", destination: "/legal/returns", permanent: true },
+      { source: "/policies/privacy-policy", destination: "/legal/privacy", permanent: true },
+      { source: "/policies/terms-of-service", destination: "/legal/terms", permanent: true },
+      { source: "/policies/shipping-policy", destination: "/legal/shipping", permanent: true },
+      { source: "/policies/subscription-policy", destination: "/legal/subscription-terms", permanent: true },
+      { source: "/policies/contact-information", destination: "/contact", permanent: true },
+      { source: "/cart", destination: "/shop", permanent: true },
       // Journal posts unpublished in the 2026-06 compliance sweep. Send them to
       // the journal index instead of a 404. permanent:false so a rewritten post
       // can reclaim its address: delete its line here when it is republished.

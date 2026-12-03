@@ -67,9 +67,9 @@ export function CartDrawer({ open, onClose }: CartDrawerProps) {
   const subtotal = subtotalCents(cart);
   // Shipping is applied by Stripe at checkout — don't add a phantom flat fee
   // to the drawer Total (that was the "$27 item shows $32" confusion).
-  const total = subtotal;
   const { remainingCents, pct, unlocked } = freeShippingProgress(subtotal);
   const empty = totalQuantity === 0;
+  const total = subtotal;
   // Subscriber free-shipping perk: ANY cart containing a subscription ships
   // free (mixed carts run in subscription mode → no shipping_options), so skip
   // the "$X away from free shipping" nudge — they're already there. One-time
