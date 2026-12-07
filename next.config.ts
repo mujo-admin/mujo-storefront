@@ -124,6 +124,7 @@ const config: NextConfig = {
       { source: "/pages/about-us", destination: "/about", permanent: true },
       { source: "/pages/contact", destination: "/contact", permanent: true },
       { source: "/pages/avada-faqs", destination: "/contact#faq", permanent: true },
+      { source: "/collections", destination: "/shop", permanent: true },
       { source: "/collections/:path+", destination: "/shop", permanent: true },
       { source: "/products/vitality-brew", destination: "/products/mujo-ritual", permanent: true },
       { source: "/products/mujo-hoodie", destination: "/shop", permanent: true },
