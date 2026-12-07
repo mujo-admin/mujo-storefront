@@ -24,6 +24,8 @@ const PARAMS = [
   "fbclid",
   "gbraid",
   "wbraid",
+  // Awin click id: present on every link from an Awin partner.
+  "awc",
 ] as const;
 
 /** Browser only. Call once per landing, before the first page_view. */

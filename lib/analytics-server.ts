@@ -93,6 +93,7 @@ const ATTR_KEYS = [
   "fbclid",
   "gbraid",
   "wbraid",
+  "awc",
   "landing_page",
 ] as const;
 
@@ -166,6 +167,8 @@ export type Attribution = {
   utmContent?: string;
   utmTerm?: string;
   gclid?: string;
+  /** Awin click id, when an Awin partner sent the last click. */
+  awc?: string;
   landingPage?: string;
 };
 
@@ -188,6 +191,7 @@ export function attributionFromMetadata(
     utmContent: get("attr_utm_content"),
     utmTerm: get("attr_utm_term"),
     gclid: get("attr_gclid"),
+    awc: get("attr_awc"),
     landingPage: get("attr_landing_page"),
   };
 }
