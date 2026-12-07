@@ -40,6 +40,14 @@ export default async function RootLayout({
     <html lang="en" className={hanken.variable}>
       <head>
         {/*
+          Pinterest website claim (added 2026-12-07). Lets Pinterest show Mujo's
+          name on pins that link here. A plain tag in the head; loads nothing.
+        */}
+        <meta
+          name="p:domain_verify"
+          content="ad7717764ea2f4d99e5748a1400f905f"
+        />
+        {/*
           Fonts: Hanken Grotesk via next/font/google (app/fonts.ts). Instrument
           Serif + DM Mono are self-hosted (@font-face in app/globals.css);
           Instrument Serif regular is preloaded because every h1/h2 uses it.
