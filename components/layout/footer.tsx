@@ -152,18 +152,23 @@ export function Footer() {
               letterSpacing: "0.06em",
             }}
           >
-            <Link
-              href="/legal/privacy"
-              style={{ color: "rgba(255,255,255,0.62)", textDecoration: "none" }}
-            >
-              Privacy Policy
-            </Link>
-            <Link
-              href="/legal/terms"
-              style={{ color: "rgba(255,255,255,0.62)", textDecoration: "none" }}
-            >
-              Terms &amp; Conditions
-            </Link>
+            {[
+              { href: "/legal/privacy", label: "Privacy Policy" },
+              { href: "/legal/terms", label: "Terms & Conditions" },
+              { href: "/legal/subscription-terms", label: "Subscription Terms" },
+              { href: "/legal/returns", label: "Returns" },
+              { href: "/legal/affiliate-disclosure", label: "Affiliate Disclosure" },
+              { href: "/legal/cookies", label: "Cookies" },
+              { href: "/legal/accessibility", label: "Accessibility" },
+            ].map((l) => (
+              <Link
+                key={l.href}
+                href={l.href}
+                style={{ color: "rgba(255,255,255,0.62)", textDecoration: "none" }}
+              >
+                {l.label}
+              </Link>
+            ))}
           </div>
           <div
             style={{
