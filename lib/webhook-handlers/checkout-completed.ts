@@ -13,6 +13,7 @@ import { stripe } from 'lib/stripe';
 import { trackOrderPlaced } from 'lib/klaviyo';
 import { sendCapiEvent } from 'lib/meta-capi';
 import { sendGa4Purchase } from 'lib/ga4-server';
+import { awinAmountCents, sendAwinSale } from 'lib/awin-server';
 import {
   attributionFromMetadata,
   capiUserData,
@@ -232,10 +233,21 @@ export async function handleCheckoutCompleted(event: Stripe.Event) {
       purchaseType: 'onetime',
     }),
   ]);
+  // Awin: credit the publication whose link brought this shopper, if any.
+  const awin = await sendAwinSale({
+    awc: attribution.awc,
+    orderReference: shopifyOrder.name,
+    amountCents: awinAmountCents(facts),
+    currency,
+    promoCode: facts.discount?.code,
+    customerId,
+    chargeId,
+  });
   console.log('[checkout.completed] analytics sent', {
     sessionId: session.id,
     klaviyo: true,
     metaPurchase: Boolean(eventId),
     ga4: true,
+    awin,
   });
 }

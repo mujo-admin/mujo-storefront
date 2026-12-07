@@ -157,3 +157,14 @@ Vercel Commerce template UI strings. Set to `Mujo Co.` and `Mujo Storefront`.
 | `EMAIL_CHANGE_SECRET` | annually | suspected compromise |
 | `SHOPIFY_REVALIDATION_SECRET` | quarterly | routine hygiene |
 | All others | as-needed | API key compromise alerts |
+
+## Awin affiliate tracking (added 2026-12-07)
+
+`AWIN_ADVERTISER_ID`
+`111374`, Mujo's Awin advertiser account.
+
+`AWIN_API_TOKEN`
+Awin API token, sent as `x-api-key` to Awin's Conversion API (`lib/awin-server.ts`). Created under Awin user settings, API credentials. Without it, sales are simply not reported to Awin.
+
+`AWIN_TEST_MODE`
+`true` on Preview only: Awin accepts the order but records nothing. Never set in Production.

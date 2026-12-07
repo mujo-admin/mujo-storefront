@@ -231,3 +231,13 @@ Before any tracking change ships:
 --print-analytics` prints what Klaviyo and Meta would receive, without sending
 
 The full walk-through is `docs/tracking-v2-test-script.md`.
+
+## Awin (affiliate network), added 2026-12-07
+
+Publications link to us through Awin, and Awin adds `?awc=<click id>` to every link. The click id is saved in the `mujo_attr` cookie with the other landing parameters, stored on the Stripe session as `attr_awc`, and reported once per order from the Stripe webhook by `lib/awin-server.ts` (Awin Conversion API). Nothing runs in the browser.
+
+- Reported: a new customer's first order (one-time, or the first subscription order). Never renewals, never a customer who already has an order in `order_mirror`, never gift sends.
+- Amount: goods after discounts, without shipping and tax. Order reference: the Shopify order name. Commission group: `DEFAULT`.
+- Last click wins: a later ad or email visit replaces the saved parameters, so the order carries `awc` only when Awin sent the last click.
+- A shopper who chose "No thanks" on the cookie bar has no saved click id, so no sale is reported for them.
+- The webhook log line `analytics sent` ends with `awin: sent | no-click | returning | zero | off | failed`.

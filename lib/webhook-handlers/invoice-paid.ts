@@ -18,6 +18,7 @@ import {
 import { trackOrderPlaced } from 'lib/klaviyo';
 import { sendCapiEvent } from 'lib/meta-capi';
 import { sendGa4Purchase } from 'lib/ga4-server';
+import { awinAmountCents, sendAwinSale } from 'lib/awin-server';
 import {
   attributionFromMetadata,
   capiUserData,
@@ -427,11 +428,23 @@ export async function handleInvoicePaid(event: Stripe.Event) {
         purchaseType: 'subscription',
       }),
     ]);
+    // Awin: the first subscription order earns the partner's commission;
+    // renewals never reach this branch.
+    const awin = await sendAwinSale({
+      awc: attribution.awc,
+      orderReference: shopifyOrder.name,
+      amountCents: awinAmountCents(facts),
+      currency,
+      promoCode: facts.discount?.code,
+      customerId,
+      chargeId,
+    });
     console.log('[invoice.paid] analytics sent', {
       invoice: invoice.id,
       klaviyo: true,
       metaPurchase: sendPurchase,
       ga4: ga4TransactionId,
+      awin,
     });
   }
 }
