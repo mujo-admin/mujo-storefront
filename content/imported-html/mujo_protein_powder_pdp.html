@@ -211,13 +211,15 @@ body.locked { overflow: hidden; }
 .cmp h2 em { color: #F2682F; }
 .cmp .cmp-sub { text-align: center; font-size: 16px; color: rgba(243, 242, 233, 0.74); line-height: 1.6; max-width: 580px; margin: 0 auto 44px; }
 .cmp-table { width: 100%; table-layout: fixed; border-collapse: separate; border-spacing: 0; font-size: 15px; line-height: 1.4; }
-.cmp-table col.c-label { width: 23%; }
+.cmp-table col.c-label { width: 29%; }
 .cmp-table col.c-us { width: 42%; }
 .cmp-table th, .cmp-table td { padding: 18px 20px; text-align: left; vertical-align: top; border-bottom: 1px solid rgba(243, 242, 233, 0.13); }
 .cmp-table tbody tr:last-child th, .cmp-table tbody tr:last-child td { border-bottom: 0; }
 .cmp-table thead th { border-bottom: 0; vertical-align: bottom; padding-bottom: 20px; font-family: var(--f-mono); font-size: 10.5px; letter-spacing: 0.14em; text-transform: uppercase; font-weight: 500; color: rgba(243, 242, 233, 0.6); }
 .cmp-table tbody th { font-family: var(--f-mono); font-size: 10.5px; letter-spacing: 0.12em; text-transform: uppercase; font-weight: 500; color: rgba(243, 242, 233, 0.6); padding-top: 21px; padding-left: 0; }
 .cmp-table td.cmp-them { color: rgba(243, 242, 233, 0.66); }
+/* Side columns are the same width, so the cream Mujo card sits in the middle of the page, under the heading and above the button. */
+.cmp-table td.cmp-them, .cmp-table thead th:last-child { padding-right: 0; }
 /* The Mujo column: a cream card that runs the full height of the table. */
 .cmp-table .cmp-us { background: #F3F2E9; color: #2A1810; border-bottom-color: rgba(42, 24, 16, 0.1); font-weight: 600; font-size: 16px; position: relative; padding-left: 52px; }
 .cmp-table thead .cmp-us { border-radius: 14px 14px 0 0; padding: 26px 20px 20px; text-align: center; color: #7D6452; font-weight: 500; font-size: 10.5px; }
