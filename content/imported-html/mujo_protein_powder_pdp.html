@@ -360,6 +360,24 @@ body.locked { overflow: hidden; }
   .rail-hint { font-family: var(--f-mono); font-size: 10.5px; letter-spacing: 0.12em;
                text-transform: uppercase; color: var(--mute); text-align: center; }
 
+  /* How it tastes (2026-12-15): video left, chart right; chart under the video on phones */
+  .taste-grid { display: grid; gap: 40px; align-items: center; }
+  @media (min-width: 900px) { .taste-grid { grid-template-columns: 1fr 1fr; gap: 72px; } }
+  .taste-video { aspect-ratio: 4/5; width: 100%; border-radius: var(--r-structural); overflow: hidden; background: #E4DFD3; }
+  .taste-video video { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .taste-text h2 { letter-spacing: -0.025em; margin: 14px 0 22px; }
+  .taste-row { padding: 15px 0; }
+  .taste-top { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; }
+  .taste-name { font-family: var(--f-display); font-size: 18px; font-weight: 500; color: var(--ink); letter-spacing: -0.01em; }
+  .taste-val { font-family: var(--f-mono); font-size: 10.5px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--orange-deep); text-align: right; }
+  .taste-track { position: relative; height: 3px; border-radius: 2px; background: rgba(26, 26, 26, 0.14); margin: 15px 7px 10px; }
+  .taste-fill { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 2px; background: var(--orange); }
+  .taste-dot { position: absolute; top: 50%; width: 14px; height: 14px; border-radius: 50%; background: var(--orange); transform: translate(-50%, -50%); box-shadow: 0 0 0 4px var(--sand); }
+  .taste-ends { display: flex; justify-content: space-between; font-family: var(--f-mono); font-size: 10px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--mute); }
+  .taste-complete { margin-top: 18px; padding-top: 24px; border-top: 1px solid var(--line); }
+  .taste-bar { height: 7px; border-radius: 4px; background: var(--orange); margin: 12px 0 9px; }
+  .taste-sub { font-size: 14.5px; color: var(--ink-soft); }
+
   /* Meet lemna */
   .lem-grid { display: grid; gap: 56px; align-items: center; }
   @media (min-width: 900px) { .lem-grid { grid-template-columns: 1fr 1fr; gap: 72px; } }
@@ -653,6 +671,57 @@ body.locked { overflow: hidden; }
     <div class="mq-item" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v5c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6z"/><path d="M9 12l2 2 4-4"/></svg>Third-Party Tested</div>
     <div class="mq-item" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11z"/></svg>Non-GMO</div>
     <div class="mq-item" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 20h18"/><path d="M6 20V9l6-5 6 5v11"/></svg>American Grown Protein</div>
+  </div>
+</section>
+
+<!-- ============================================================
+     HOW IT TASTES (2026-12-15): pour video beside a taste chart.
+     Ratings are Kinga's. Taste only, no digestion or health wording.
+     Styles: .taste-* in the page styles block below.
+     ============================================================ -->
+<section class="sec taste" id="taste" style="background:var(--sand);">
+  <div class="container">
+    <div class="taste-grid">
+      <div class="taste-video">
+        <video src="/videos/products/powder-pour-2026-12.mp4" poster="/videos/products/powder-pour-2026-12.jpg" autoplay muted loop playsinline preload="metadata" disablepictureinpicture aria-label="Mujo Protein Powder poured from a blender into a tall glass, smooth and creamy"></video>
+      </div>
+      <div class="taste-text">
+        <span class="eyebrow">Smooth vanilla</span>
+        <h2>How it <em>tastes.</em></h2>
+        <div class="taste-rows" role="list">
+        <div class="taste-row" role="listitem">
+          <div class="taste-top"><span class="taste-name">Bitterness</span><span class="taste-val">None</span></div>
+          <div class="taste-track" role="img" aria-label="Bitterness: none, on a scale from none to bitter"><span class="taste-fill" style="width:0%"></span><span class="taste-dot" style="left:0%"></span></div>
+          <div class="taste-ends" aria-hidden="true"><span>None</span><span>Bitter</span></div>
+        </div>
+        <div class="taste-row" role="listitem">
+          <div class="taste-top"><span class="taste-name">Sweetness</span><span class="taste-val">Balanced</span></div>
+          <div class="taste-track" role="img" aria-label="Sweetness: balanced, on a scale from not sweet to very sweet"><span class="taste-fill" style="width:40%"></span><span class="taste-dot" style="left:40%"></span></div>
+          <div class="taste-ends" aria-hidden="true"><span>Not sweet</span><span>Very sweet</span></div>
+        </div>
+        <div class="taste-row" role="listitem">
+          <div class="taste-top"><span class="taste-name">Aftertaste</span><span class="taste-val">None</span></div>
+          <div class="taste-track" role="img" aria-label="Aftertaste: none, on a scale from none to lingering"><span class="taste-fill" style="width:0%"></span><span class="taste-dot" style="left:0%"></span></div>
+          <div class="taste-ends" aria-hidden="true"><span>None</span><span>Lingering</span></div>
+        </div>
+        <div class="taste-row" role="listitem">
+          <div class="taste-top"><span class="taste-name">Vanilla</span><span class="taste-val">Soft</span></div>
+          <div class="taste-track" role="img" aria-label="Vanilla: soft, on a scale from soft to strong"><span class="taste-fill" style="width:35%"></span><span class="taste-dot" style="left:35%"></span></div>
+          <div class="taste-ends" aria-hidden="true"><span>Soft</span><span>Strong</span></div>
+        </div>
+        <div class="taste-row" role="listitem">
+          <div class="taste-top"><span class="taste-name">Texture</span><span class="taste-val">Perfectly smooth</span></div>
+          <div class="taste-track" role="img" aria-label="Texture: perfectly smooth, on a scale from gritty to smooth"><span class="taste-fill" style="width:100%"></span><span class="taste-dot" style="left:100%"></span></div>
+          <div class="taste-ends" aria-hidden="true"><span>Gritty</span><span>Smooth</span></div>
+        </div>
+        </div>
+        <div class="taste-complete">
+          <div class="taste-name">Complete protein</div>
+          <div class="taste-bar" aria-hidden="true"></div>
+          <div class="taste-sub">All nine essential amino acids</div>
+        </div>
+      </div>
+    </div>
   </div>
 </section>
 
