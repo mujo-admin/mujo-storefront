@@ -90,14 +90,14 @@ const config: NextConfig = {
         permanent: false,
       },
       // Shopify Liquid → headless route map.
-      // The old Shopify waitlist page. /lemna is now live + indexable (the earlier
-      // noindex was lifted), so we redirect rather than 404 the link that lives in
-      // emails / ads / the IG bio. permanent:false (307) keeps it changeable at the
-      // launch-day flip without browsers hard-caching it.
+      // The old Shopify waitlist page, still linked from old emails and ads.
+      // Permanent since 2026-12-19: while this was a temporary redirect, Google
+      // kept this old address as the canonical and filed /protein-powder as its
+      // duplicate (Search Console, "Duplicate without user-selected canonical").
       {
         source: "/pages/protein-bars-early-access",
         destination: "/protein-powder",
-        permanent: false,
+        permanent: true,
       },
       {
         source: "/pages/ritual",

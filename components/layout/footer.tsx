@@ -109,6 +109,12 @@ export function Footer() {
               { href: "/products/mujo-ritual", label: "Mujo Ritual" },
               // Lemna bar pages are hidden (2026-09-30); the powder took their slot.
               { href: "/products/protein-powder", label: "Protein Powder" },
+              // Frother and merch were linked from /shop only, and Google had
+              // not found them (Search Console, 2026-12-19).
+              { href: "/products/mujo-frother", label: "Electric Frother" },
+              { href: "/products/mujo-tee", label: "Organic Tee" },
+              { href: "/products/mujo-hat", label: "Baseball Cap" },
+              { href: "/products/mujo-crew", label: "Crewneck" },
               { href: "/shop", label: "Subscribe & save" },
               { href: "/rebel-club", label: "Rebel Club" },
             ]}
@@ -117,6 +123,8 @@ export function Footer() {
             title="Learn"
             links={[
               { href: "/ingredients", label: "Ingredients" },
+              // The powder landing page had no link from any main page.
+              { href: "/protein-powder", label: "Lemna leaf protein" },
               { href: "/about", label: "Our story" },
               { href: "/journal", label: "Journal" },
             ]}
