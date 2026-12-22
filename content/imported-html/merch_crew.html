@@ -249,12 +249,14 @@ img { max-width: 100%; display: block; }
 
     <div class="price-block">
       <div class="price">$40.00</div>
-      <div class="price-note">One-time · ships in 5–7 days</div>
+      <div class="price-note">Sold out for now</div>
     </div>
 
-    <button class="cta" data-mujo-action="add-to-cart-merch" data-product-handle="mujo-crew">
-      Add to cart
-      <span class="arrow">→</span>
+    <!-- SOLD OUT since 2026-12-22 (new maker being chosen). To sell again: restore the
+         add-to-cart button (data-mujo-action="add-to-cart-merch", "Add to cart" + arrow),
+         the price note above, and remove "crew" from SOLD_OUT_MERCH in lib/stripe-constants.ts. -->
+    <button class="cta" type="button" disabled aria-disabled="true" data-product-handle="mujo-crew" style="opacity:0.45;cursor:not-allowed;pointer-events:none;">
+      Sold out
     </button>
     <div class="shipping-note"><strong>Free shipping</strong> on orders over $100 · 30-day returns on unworn pieces</div>
 

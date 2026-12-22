@@ -37,7 +37,8 @@ export default function CrewPdpPage() {
               lowPrice: "40",
               highPrice: "40",
               offerCount: 9,
-              inStock: true,
+              // Sold out since 2026-12-22, see SOLD_OUT_MERCH.
+              soldOut: true,
             }),
           ),
         }}

@@ -619,9 +619,8 @@ footer.mujo-foot {
 
       <a href="/products/mujo-crew" class="product-card" data-tags="merch" data-price="40">
         <div class="product-img bg-mug" style="background-image: url('/images/responsive/products/merch/mujo-crew-hero-editorial-1x1-800.webp'); background-size: cover; background-position: center;">
-          <button class="product-quick-add" aria-label="Quick add" onclick="quickAdd(event, 'crew')">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
-          </button>
+          <!-- Sold out since 2026-12-22: label on, quick-add button off. See SOLD_OUT_MERCH in lib/stripe-constants.ts. -->
+          <span class="product-badge">SOLD OUT</span>
         </div>
         <div class="product-info">
           <div class="product-name">Crewneck</div>

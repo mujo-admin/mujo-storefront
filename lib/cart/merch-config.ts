@@ -1,4 +1,8 @@
-import { MERCH_PRICE_IDS, type MerchPriceKey } from 'lib/stripe-constants';
+import {
+  MERCH_PRICE_IDS,
+  isSoldOutMerchKey,
+  type MerchPriceKey,
+} from 'lib/stripe-constants';
 import type { CartLineItem } from './types';
 
 /**
@@ -234,6 +238,7 @@ export function resolveMerchSelection(
   const matrix = MERCH_VARIANT_MATRIX[slug];
   const key = matrix.priceKey(color, size);
   if (!key) return null;
+  if (isSoldOutMerchKey(key)) return null; // sold out: never add to the cart
   const stripePriceId = MERCH_PRICE_IDS[key];
   if (!stripePriceId) return null; // Price not yet mirrored to Stripe / env var unset
   return {

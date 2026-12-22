@@ -80,6 +80,8 @@ export function productSchema(args: {
   offerCount?: number;
   currency?: string;
   inStock?: boolean;
+  /** Sold out (not a pre-order). Wins over inStock. */
+  soldOut?: boolean;
 }) {
   return {
     "@context": "https://schema.org",
@@ -95,8 +97,9 @@ export function productSchema(args: {
       lowPrice: args.lowPrice,
       highPrice: args.highPrice,
       ...(args.offerCount !== undefined && { offerCount: args.offerCount }),
-      availability:
-        args.inStock === false
+      availability: args.soldOut
+        ? "https://schema.org/OutOfStock"
+        : args.inStock === false
           ? "https://schema.org/PreOrder"
           : "https://schema.org/InStock",
     },

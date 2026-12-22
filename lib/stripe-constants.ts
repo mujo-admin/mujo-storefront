@@ -184,6 +184,27 @@ export const MERCH_PRICE_IDS = {
 
 export type MerchPriceKey = keyof typeof MERCH_PRICE_IDS;
 
+// Merch that is sold out on the site, by Price key prefix ("crew" covers every
+// crew_* Price). The product page cannot add it to the cart and checkout
+// refuses it, so a cart that already holds one cannot be paid for. The visible
+// "Sold out" button and shop label live in the page HTML
+// (content/imported-html/merch_crew.html, mujo_shop_all.html): change both.
+// Crewneck: sold out since 2026-12-22 while a new maker is chosen.
+export const SOLD_OUT_MERCH: readonly string[] = ["crew"];
+
+/** True for a merch Price key of a sold-out product (`crew_bone_m`). */
+export function isSoldOutMerchKey(key: string): boolean {
+  return SOLD_OUT_MERCH.includes(key.split("_")[0] ?? "");
+}
+
+/** True if this Stripe Price belongs to a sold-out merch product. */
+export function isSoldOutPriceId(id: string): boolean {
+  if (!id) return false;
+  return Object.entries(MERCH_PRICE_IDS).some(
+    ([key, priceId]) => priceId === id && isSoldOutMerchKey(key),
+  );
+}
+
 // Every Stripe Price a shopper may put through checkout: the Ritual, the
 // Protein Powder and the merch Prices above, and nothing else. The checkout
 // route rejects any other Price ID, so a hand-built request cannot buy at an
