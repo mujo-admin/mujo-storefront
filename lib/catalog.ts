@@ -19,6 +19,7 @@
 import { getProducts } from "lib/shopify";
 import { baseUrl } from "lib/utils";
 import { HANDLE_TO_ROUTE } from "lib/product-identity";
+import { isSoldOutMerchKey } from "lib/stripe-constants";
 
 /**
  * Shopify handle → the route that renders it. Derived from the product
@@ -80,7 +81,13 @@ export async function buildFeedItems(): Promise<FeedItem[]> {
       link: `${baseUrl}${route}`,
       imageLink: product.featuredImage?.url ?? "",
       price: `${Number(amount).toFixed(2)} ${currency}`,
-      availability: product.availableForSale ? "in stock" : "out of stock",
+      // Merch marked sold out on the site (SOLD_OUT_MERCH) is out of stock in
+      // the feed too, whatever Shopify says: "/products/mujo-crew" -> "crew".
+      availability:
+        product.availableForSale &&
+        !isSoldOutMerchKey(route.split("/mujo-")[1] ?? "")
+          ? "in stock"
+          : "out of stock",
       brand: "Mujo",
       condition: "new",
       productType: PRODUCT_CATEGORY[product.handle],

@@ -24,6 +24,7 @@ import {
   isProteinSubscriptionPrice,
   isRitualSubscriptionPrice,
   isSellablePriceId,
+  isSoldOutPriceId,
 } from 'lib/stripe-constants';
 import { resolveMerchPriceId } from 'lib/cart/merch-config';
 import {
@@ -166,6 +167,21 @@ export async function POST(req: NextRequest) {
         error: 'price_not_for_sale',
         message:
           'Something in your cart is no longer available. Please remove it and add it again.',
+      },
+      { status: 400 },
+    );
+  }
+
+  // Sold-out merch (SOLD_OUT_MERCH): a cart filled before it sold out must not
+  // be paid for.
+  const soldOut = parsed.items.find((i) => isSoldOutPriceId(i.stripePriceId));
+  if (soldOut) {
+    const title =
+      resolveMerchPriceId(soldOut.stripePriceId)?.productTitle ?? 'An item';
+    return Response.json(
+      {
+        error: 'sold_out',
+        message: `The ${title} in your cart is sold out for now. Please remove it to check out.`,
       },
       { status: 400 },
     );
